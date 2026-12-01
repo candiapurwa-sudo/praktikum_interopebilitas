@@ -30,6 +30,7 @@
 
         /* 1 Kotak Besar Liquid Glass */
         .liquid-shell {
+            position: relative;
             max-width: 1180px;
             margin: 0 auto;
             padding: 24px 28px 32px;
@@ -37,13 +38,38 @@
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
             backdrop-filter: url(#liquid-refract) blur(2px) saturate(145%);
             -webkit-backdrop-filter: blur(2px) saturate(145%);
-            border: 1px solid rgba(255, 255, 255, 0.38);
+            border: 1px solid rgba(255, 255, 255, 0.35);
             box-shadow:
                 0 24px 60px rgba(0, 0, 0, 0.38),
+                -2px 0 14px rgba(0, 225, 255, 0.14),
+                2px 0 14px rgba(255, 90, 190, 0.14),
                 inset 0 1px 2px rgba(255, 255, 255, 0.55),
                 inset 0 -1px 2px rgba(255, 255, 255, 0.14);
             overflow: hidden;
             transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .liquid-shell::after,
+        .filter-dock::after,
+        .card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            padding: 1.5px;
+            background: conic-gradient(
+                from 135deg,
+                rgba(255, 95, 145, 0.50),
+                rgba(255, 200, 75, 0.48),
+                rgba(90, 255, 190, 0.48),
+                rgba(80, 195, 255, 0.52),
+                rgba(195, 115, 255, 0.50),
+                rgba(255, 95, 145, 0.50)
+            );
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            opacity: 0.72;
         }
 
         .nav {
@@ -231,7 +257,7 @@
             background: linear-gradient(145deg, rgba(12, 16, 14, 0.48), rgba(6, 9, 8, 0.32));
             backdrop-filter: url(#liquid-refract) blur(2px) saturate(155%) contrast(105%);
             -webkit-backdrop-filter: blur(2px) saturate(155%) contrast(105%);
-            border: 1px solid rgba(255, 255, 255, 0.26);
+            border: 1px solid rgba(255, 255, 255, 0.24);
             border-radius: 30px;
             padding: 18px;
             display: flex;
@@ -240,6 +266,8 @@
             cursor: pointer;
             box-shadow:
                 0 14px 34px rgba(0, 0, 0, 0.38),
+                -2px 0 10px rgba(0, 225, 255, 0.13),
+                2px 0 10px rgba(255, 95, 185, 0.13),
                 inset 0 1px 1px rgba(255, 255, 255, 0.42),
                 inset 0 -1px 2px rgba(255, 255, 255, 0.08),
                 inset 0 0 18px rgba(255, 255, 255, 0.06);
@@ -252,7 +280,15 @@
             inset: 0;
             border-radius: inherit;
             pointer-events: none;
-            background: linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.07) 100%);
+            background: linear-gradient(
+                125deg,
+                rgba(255, 130, 175, 0.12) 0%,
+                rgba(255, 225, 120, 0.09) 16%,
+                rgba(110, 255, 200, 0.09) 32%,
+                rgba(110, 200, 255, 0.10) 48%,
+                rgba(255, 255, 255, 0) 68%,
+                rgba(210, 140, 255, 0.08) 100%
+            );
         }
         .card:hover {
             transform: translateY(-4px);
