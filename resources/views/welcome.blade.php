@@ -34,9 +34,9 @@
             margin: 0 auto;
             padding: 24px 28px 32px;
             border-radius: 44px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
-            backdrop-filter: url(#liquid-refract) blur(5px) saturate(155%);
-            -webkit-backdrop-filter: blur(6px) saturate(155%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
+            backdrop-filter: url(#liquid-refract) blur(2px) saturate(145%);
+            -webkit-backdrop-filter: blur(2px) saturate(145%);
             border: 1px solid rgba(255, 255, 255, 0.38);
             box-shadow:
                 0 24px 60px rgba(0, 0, 0, 0.38),
@@ -78,9 +78,9 @@
         /* Liquid Glass Buttons & Pills */
         .btn {
             border: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.16);
-            backdrop-filter: blur(6px);
-            -webkit-backdrop-filter: blur(6px);
+            background: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
             color: #fff;
             padding: 8px 16px;
             border-radius: 999px;
@@ -139,9 +139,9 @@
             align-items: center;
             padding: 5px;
             border-radius: 999px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.08));
-            backdrop-filter: blur(8px) saturate(140%);
-            -webkit-backdrop-filter: blur(8px) saturate(140%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+            backdrop-filter: blur(2.5px) saturate(140%);
+            -webkit-backdrop-filter: blur(2.5px) saturate(140%);
             border: 1px solid rgba(255, 255, 255, 0.4);
             box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.45), 0 8px 24px rgba(0, 0, 0, 0.18);
         }
@@ -187,11 +187,11 @@
         }
         .search-box input {
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.16);
+            background: rgba(255, 255, 255, 0.14);
             border: 1px solid rgba(255, 255, 255, 0.35);
             color: #fff;
             padding: 8px 16px;
-            backdrop-filter: blur(6px);
+            backdrop-filter: blur(2px);
         }
         .search-box input::placeholder { color: rgba(255, 255, 255, 0.72); }
 
@@ -228,9 +228,9 @@
         }
         .card {
             position: relative;
-            background: linear-gradient(145deg, rgba(12, 16, 14, 0.52), rgba(6, 9, 8, 0.36));
-            backdrop-filter: url(#liquid-refract) blur(5px) saturate(165%) contrast(106%);
-            -webkit-backdrop-filter: blur(6px) saturate(165%) contrast(106%);
+            background: linear-gradient(145deg, rgba(12, 16, 14, 0.48), rgba(6, 9, 8, 0.32));
+            backdrop-filter: url(#liquid-refract) blur(2px) saturate(155%) contrast(105%);
+            -webkit-backdrop-filter: blur(2px) saturate(155%) contrast(105%);
             border: 1px solid rgba(255, 255, 255, 0.26);
             border-radius: 30px;
             padding: 18px;
@@ -278,7 +278,7 @@
             border-radius: 999px;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(1.5px);
         }
         .badge-alat { background: rgba(14, 165, 233, 0.38); border: 1px solid rgba(125, 211, 252, 0.6); color: #fff; }
         .badge-hasil { background: rgba(34, 197, 94, 0.38); border: 1px solid rgba(134, 239, 172, 0.6); color: #fff; }
@@ -367,8 +367,8 @@
 
         .orders-panel {
             margin-top: 24px;
-            background: rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(7px);
+            background: rgba(12, 16, 14, 0.42);
+            backdrop-filter: blur(2px);
             border: 1px solid var(--glass-border);
             border-radius: 28px;
             padding: 18px;
