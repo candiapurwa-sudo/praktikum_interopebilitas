@@ -22,10 +22,21 @@
             min-height: 100vh;
             color: var(--text);
             line-height: 1.5;
-            background:
-                linear-gradient(180deg, rgba(10, 24, 14, 0.25) 0%, rgba(10, 24, 14, 0.45) 100%),
-                url('/images/terrace-bg.jpg') center / cover fixed no-repeat;
+            background: #0a180e;
             padding: 24px 16px 48px;
+            overflow-x: hidden;
+        }
+        .bg-3d {
+            position: fixed;
+            inset: -44px;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                linear-gradient(180deg, rgba(10, 24, 14, 0.24) 0%, rgba(10, 24, 14, 0.44) 100%),
+                url('/images/terrace-bg.jpg') center / cover no-repeat;
+            transform: perspective(1100px) scale(1.06);
+            transform-style: preserve-3d;
+            will-change: transform;
         }
 
         /* 1 Kotak Besar Liquid Glass */
@@ -430,6 +441,7 @@
     </style>
 </head>
 <body>
+<div class="bg-3d" id="bg3d" aria-hidden="true"></div>
 <!-- SVG Filter untuk efek refraksi / patah cahaya pada Liquid Glass -->
 <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
     <defs>
@@ -1030,6 +1042,35 @@ window.addEventListener('resize', () => {
 syncAuthUI();
 moveFilterSlider(document.querySelector('.filter-tab.active'));
 loadProducts();
+
+// 3D Parallax Wallpaper mengikuti gerakan kursor
+(() => {
+    const bg = document.getElementById('bg3d');
+    if (!bg) return;
+    let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+
+    window.addEventListener('mousemove', e => {
+        targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+    });
+
+    document.addEventListener('mouseleave', () => {
+        targetX = 0;
+        targetY = 0;
+    });
+
+    function animateBg() {
+        currentX += (targetX - currentX) * 0.08;
+        currentY += (targetY - currentY) * 0.08;
+        const tx = (-currentX * 22).toFixed(2);
+        const ty = (-currentY * 16).toFixed(2);
+        const rx = (currentY * 3.5).toFixed(2);
+        const ry = (-currentX * 4.5).toFixed(2);
+        bg.style.transform = `perspective(1100px) translate3d(${tx}px, ${ty}px, 0) rotateX(${rx}deg) rotateY(${ry}deg) scale(1.06)`;
+        requestAnimationFrame(animateBg);
+    }
+    requestAnimationFrame(animateBg);
+})();
 </script>
 </body>
 </html>
