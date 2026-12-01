@@ -34,14 +34,16 @@
             margin: 0 auto;
             padding: 24px 28px 32px;
             border-radius: 44px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.08));
-            backdrop-filter: blur(7px) saturate(145%);
-            -webkit-backdrop-filter: blur(7px) saturate(145%);
-            border: 1px solid var(--glass-border);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+            backdrop-filter: url(#liquid-refract) blur(5px) saturate(155%);
+            -webkit-backdrop-filter: blur(6px) saturate(155%);
+            border: 1px solid rgba(255, 255, 255, 0.38);
             box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.35),
-                inset 0 1px 1px var(--glass-highlight),
-                inset 0 -1px 1px rgba(255, 255, 255, 0.12);
+                0 24px 60px rgba(0, 0, 0, 0.38),
+                inset 0 1px 2px rgba(255, 255, 255, 0.55),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.14);
+            overflow: hidden;
+            transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .nav {
@@ -208,35 +210,60 @@
             border-color: rgba(255, 255, 255, 0.75);
         }
 
-        /* Product Cards — Liquid Glass & Clickable */
+        /* Product Cards — Black Liquid Glass + Efek Patah (Refraksi) & Clickable */
         .grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
             gap: 18px;
         }
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
         .card {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.09));
-            backdrop-filter: blur(7px) saturate(140%);
-            -webkit-backdrop-filter: blur(7px) saturate(140%);
-            border: 1px solid var(--glass-border);
-            border-radius: 28px;
+            position: relative;
+            background: linear-gradient(145deg, rgba(12, 16, 14, 0.52), rgba(6, 9, 8, 0.36));
+            backdrop-filter: url(#liquid-refract) blur(5px) saturate(165%) contrast(106%);
+            -webkit-backdrop-filter: blur(6px) saturate(165%) contrast(106%);
+            border: 1px solid rgba(255, 255, 255, 0.26);
+            border-radius: 30px;
             padding: 18px;
             display: flex;
             flex-direction: column;
             gap: 10px;
             cursor: pointer;
             box-shadow:
-                0 12px 30px rgba(0, 0, 0, 0.22),
-                inset 0 1px 1px var(--glass-highlight);
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+                0 14px 34px rgba(0, 0, 0, 0.38),
+                inset 0 1px 1px rgba(255, 255, 255, 0.42),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.08),
+                inset 0 0 18px rgba(255, 255, 255, 0.06);
+            animation: cardSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0.07) 100%);
         }
         .card:hover {
             transform: translateY(-4px);
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.13));
-            box-shadow: 0 18px 38px rgba(0, 0, 0, 0.3), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+            background: linear-gradient(145deg, rgba(16, 22, 18, 0.62), rgba(8, 12, 10, 0.44));
+            box-shadow:
+                0 20px 42px rgba(0, 0, 0, 0.45),
+                inset 0 1px 2px rgba(255, 255, 255, 0.58),
+                inset 0 0 22px rgba(255, 255, 255, 0.09);
         }
         .card:active {
-            transform: scale(0.98);
+            transform: scale(0.975);
         }
         .card-top {
             display: flex;
@@ -360,7 +387,16 @@
     </style>
 </head>
 <body>
-<div class="liquid-shell">
+<!-- SVG Filter untuk efek refraksi / patah cahaya pada Liquid Glass -->
+<svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
+    <defs>
+        <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="7" result="noise"/>
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </defs>
+</svg>
+<div class="liquid-shell" id="liquidShell">
     <header class="nav">
         <div class="brand">
             🌾 TaniNiaga
@@ -639,13 +675,14 @@ async function loadProducts() {
 }
 
 function renderProducts() {
+    const shell = document.getElementById('liquidShell');
     const grid = document.getElementById('productGrid');
+    const prevHeight = shell ? shell.offsetHeight : null;
+
     if (!state.products.length) {
         grid.innerHTML = '<div class="card"><p class="desc">Belum ada produk pada kategori ini.</p></div>';
-        return;
-    }
-
-    grid.innerHTML = state.products.map(p => {
+    } else {
+        grid.innerHTML = state.products.map((p, idx) => {
         const isAlat = p.category === 'alat_pertanian';
         const canManage = state.user && (state.user.role === 'admin' || state.user.id === p.user_id);
         const canEdit = canManage && state.abilities.includes('products:update');
@@ -653,7 +690,7 @@ function renderProducts() {
         const canBuy = state.token && state.abilities.includes('orders:create') && p.stock > 0;
 
         return `
-        <article class="card" onclick="openDetailModal(${p.id})">
+        <article class="card" style="animation-delay:${Math.min(idx * 35, 210)}ms" onclick="openDetailModal(${p.id})">
             <div class="card-top">
                 <span class="badge ${isAlat ? 'badge-alat' : 'badge-hasil'}">${isAlat ? 'Alat Pertanian' : 'Hasil Pertanian'}</span>
                 ${p.condition ? `<span class="badge badge-cond">${p.condition}</span>` : ''}
@@ -674,7 +711,22 @@ function renderProducts() {
                 ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Hapus</button>` : ''}
             </div>
         </article>`;
-    }).join('');
+        }).join('');
+    }
+
+    if (shell && prevHeight) {
+        shell.style.height = 'auto';
+        const nextHeight = shell.offsetHeight;
+        if (Math.abs(nextHeight - prevHeight) > 4) {
+            shell.style.height = `${prevHeight}px`;
+            shell.offsetHeight; // force reflow
+            shell.style.height = `${nextHeight}px`;
+            clearTimeout(shell._heightTimer);
+            shell._heightTimer = setTimeout(() => {
+                shell.style.height = 'auto';
+            }, 470);
+        }
+    }
 }
 
 function openDetailModal(id) {
