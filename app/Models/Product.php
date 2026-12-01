@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Product extends Model
+{
+    use HasFactory;
+
+    public const CATEGORY_ALAT = 'alat_pertanian';
+    public const CATEGORY_HASIL = 'hasil_pertanian';
+
+    public const CATEGORIES = [
+        self::CATEGORY_ALAT,
+        self::CATEGORY_HASIL,
+    ];
+
+    protected $fillable = [
+        'user_id',
+        'name',
+        'category',
+        'description',
+        'price',
+        'stock',
+        'unit',
+        'condition',
+        'location',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'price' => 'integer',
+            'stock' => 'integer',
+        ];
+    }
+
+    public function seller(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'product_id');
+    }
+}

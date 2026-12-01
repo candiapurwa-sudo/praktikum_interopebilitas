@@ -1,0 +1,46 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\ProductController;
+use Illuminate\Support\Facades\Route;
+
+Route::post('register', [AuthController::class, 'register']);
+Route::post('login', [AuthController::class, 'login']);
+
+// Katalog publik (read-only) untuk tampilan awal UI marketplace
+Route::get('catalog', [ProductController::class, 'browse']);
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('logout', [AuthController::class, 'logout']);
+    Route::get('profile', [AuthController::class, 'profile']);
+
+    Route::middleware('abilities:products:read')->group(function () {
+        Route::get('/products', [ProductController::class, 'browse']);
+        Route::get('/products/{id}', [ProductController::class, 'read']);
+    });
+
+    Route::middleware('abilities:products:create')->group(function () {
+        Route::post('/products', [ProductController::class, 'add']);
+    });
+
+    Route::middleware('abilities:products:update')->group(function () {
+        Route::put('/products/{id}', [ProductController::class, 'edit']);
+    });
+
+    Route::middleware('abilities:products:delete')->group(function () {
+        Route::delete('/products/{id}', [ProductController::class, 'delete']);
+    });
+
+    Route::middleware('abilities:orders:read')->group(function () {
+        Route::get('/orders', [OrderController::class, 'index']);
+    });
+
+    Route::middleware('abilities:orders:create')->group(function () {
+        Route::post('/orders', [OrderController::class, 'store']);
+    });
+
+    Route::middleware('abilities:orders:update')->group(function () {
+        Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
+    });
+});
