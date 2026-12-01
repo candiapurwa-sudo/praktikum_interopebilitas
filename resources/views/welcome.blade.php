@@ -29,6 +29,16 @@
         }
 
         /* 1 Kotak Besar Liquid Glass */
+        @keyframes shellSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(48px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
         .liquid-shell {
             position: relative;
             max-width: 1180px;
@@ -46,6 +56,7 @@
                 inset 0 1px 2px rgba(255, 255, 255, 0.55),
                 inset 0 -1px 2px rgba(255, 255, 255, 0.14);
             overflow: hidden;
+            animation: shellSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
             transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .liquid-shell::after,
@@ -648,6 +659,14 @@ const state = {
 
 const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
 
+function playShellEntrance() {
+    const shell = document.getElementById('liquidShell');
+    if (!shell) return;
+    shell.style.animation = 'none';
+    shell.offsetHeight; // force reflow
+    shell.style.animation = 'shellSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both';
+}
+
 function moveFilterSlider(activeBtn) {
     const slider = document.getElementById('filterSlider');
     if (!activeBtn || !slider) return;
@@ -857,6 +876,7 @@ async function submitAuth(e) {
         localStorage.setItem('tn_user', JSON.stringify(res.user));
         localStorage.setItem('tn_abilities', JSON.stringify(res.abilities));
         closeModal('authModal');
+        playShellEntrance();
         syncAuthUI();
         loadProducts();
         showAlert(`Selamat datang, ${res.user.name}!`);
