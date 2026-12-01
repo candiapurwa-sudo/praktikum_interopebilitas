@@ -140,6 +140,10 @@ Antarmuka web di `resources/views/welcome.blade.php` menggunakan desain **Liquid
 | :---: | :---: | :---: |
 | ![Semua Produk](docs/screenshots/filter-semua-produk.jpg) | ![Alat Pertanian](docs/screenshots/filter-alat-pertanian.jpg) | ![Hasil Pertanian](docs/screenshots/filter-hasil-pertanian.jpg) |
 
+- **Gambar 1 — Semua Produk:** Indikator `#filterSlider` berada di tab *Semua Produk* dan memanggil `/api/catalog` (atau `/api/products`) tanpa filter kategori, menampilkan seluruh 6 produk dalam 2 baris kartu *black liquid glass* dengan efek refraksi dan bias pelangi di sudut kontainer.
+- **Gambar 2 — Alat Pertanian:** Indikator `#filterSlider` meluncur ke tab *Alat Pertanian* dan mengirim query `?category=alat_pertanian`. Kontainer `#liquidShell` beranimasi menyusut menjadi 1 baris dan menampilkan 3 produk alat pertanian berlabel biru `ALAT PERTANIAN` (*Traktor Tangan Mini*, *Sprayer Elektrik*, *Mesin Perontok Padi*).
+- **Gambar 3 — Hasil Pertanian:** Indikator `#filterSlider` meluncur ke tab *Hasil Pertanian* dan mengirim query `?category=hasil_pertanian`, menampilkan 3 produk hasil panen berlabel hijau `HASIL PERTANIAN` (*Beras Pandan Wangi*, *Jagung Pipil Kering*, *Cabai Merah Keriting*) dengan status kondisi `SEGAR` / `OLAHAN`.
+
 ---
 
 ## 5. Kesimpulan

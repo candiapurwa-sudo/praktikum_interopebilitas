@@ -299,11 +299,26 @@ Antarmuka web pada `resources/views/welcome.blade.php` dibangun tanpa *build ste
 #### 1. Filter: Semua Produk (Alat Pertanian & Hasil Pertanian)
 ![Filter Semua Produk](docs/screenshots/filter-semua-produk.jpg)
 
+**Penjelasan Gambar 1:**
+- **Status Filter & Indikator Sliding:** Kapsul filter aktif berada di posisi paling kiri (**Semua Produk**), sehingga `#filterSlider` bergeser ke tab pertama.
+- **Endpoint yang Dipanggil:** `GET /api/catalog` (mode tamu) atau `GET /api/products` (setelah login) tanpa parameter `category`, menampilkan seluruh **6 produk** sekaligus (3 Alat Pertanian di baris atas dan 3 Hasil Pertanian di baris bawah).
+- **Tampilan Liquid Glass:** Kotak besar `#liquidShell` memanjang penuh menampung 2 baris kartu *black liquid glass* dengan efek refraksi kaca (`#liquid-refract`), dispersi pelangi di sudut-sudut kontainer, serta latar belakang terasering sawah yang tetap terlihat jelas di balik kaca.
+
 #### 2. Filter: Alat Pertanian
 ![Filter Alat Pertanian](docs/screenshots/filter-alat-pertanian.jpg)
 
+**Penjelasan Gambar 2:**
+- **Status Filter & Animasi Transisi:** Tab **🚜 Alat Pertanian** aktif dan `#filterSlider` meluncur ke posisi tengah. Kontainer besar `#liquidShell` otomatis menyusut (*height-slide animation*) dari 2 baris menjadi 1 baris agar proporsional dengan jumlah hasil.
+- **Endpoint yang Dipanggil:** `GET /api/catalog?category=alat_pertanian` (atau `/api/products?category=alat_pertanian`), memfilter data sehingga hanya menampilkan produk kategori `alat_pertanian` (*Traktor Tangan Mini Quick G1000*, *Sprayer Elektrik 16 Liter*, dan *Mesin Perontok Padi Power Thresher*).
+- **Informasi Kartu:** Setiap kartu menampilkan badge biru `ALAT PERTANIAN`, badge kondisi `BARU`, harga dalam Rupiah per `unit`, sisa stok, lokasi penjual, dan dapat diklik untuk membuka modal detail.
+
 #### 3. Filter: Hasil Pertanian
 ![Filter Hasil Pertanian](docs/screenshots/filter-hasil-pertanian.jpg)
+
+**Penjelasan Gambar 3:**
+- **Status Filter & Animasi Transisi:** Tab **🌾 Hasil Pertanian** aktif dan `#filterSlider` meluncur ke posisi paling kanan dengan animasi *spring* yang halus.
+- **Endpoint yang Dipanggil:** `GET /api/catalog?category=hasil_pertanian` (atau `/api/products?category=hasil_pertanian`), menampilkan hanya produk kategori `hasil_pertanian` (*Beras Pandan Wangi Organik*, *Jagung Pipil Kering Kualitas Super*, dan *Cabai Merah Keriting Panen Pagi*).
+- **Informasi Kartu:** Setiap kartu menampilkan badge hijau `HASIL PERTANIAN`, badge kondisi panen (`SEGAR` atau `OLAHAN`), harga per `kg`, jumlah stok, lokasi kebun/daerah, serta siap dipesan oleh pembeli yang sudah login dengan ability `orders:create`.
 
 ---
 
