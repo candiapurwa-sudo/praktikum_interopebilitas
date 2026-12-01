@@ -56,20 +56,24 @@
             inset: 0;
             border-radius: inherit;
             padding: 1.5px;
-            background: conic-gradient(
-                from 135deg,
-                rgba(255, 95, 145, 0.50),
-                rgba(255, 200, 75, 0.48),
-                rgba(90, 255, 190, 0.48),
-                rgba(80, 195, 255, 0.52),
-                rgba(195, 115, 255, 0.50),
-                rgba(255, 95, 145, 0.50)
+            background: linear-gradient(
+                135deg,
+                rgba(255, 95, 145, 0.75) 0%,
+                rgba(255, 205, 75, 0.62) 6%,
+                rgba(90, 255, 195, 0.56) 12%,
+                rgba(80, 195, 255, 0.52) 18%,
+                rgba(255, 255, 255, 0.14) 28%,
+                rgba(255, 255, 255, 0.10) 72%,
+                rgba(195, 115, 255, 0.52) 82%,
+                rgba(80, 195, 255, 0.56) 88%,
+                rgba(255, 205, 75, 0.62) 94%,
+                rgba(255, 95, 145, 0.75) 100%
             );
             -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
             pointer-events: none;
-            opacity: 0.72;
+            opacity: 0.85;
         }
 
         .nav {
@@ -280,15 +284,7 @@
             inset: 0;
             border-radius: inherit;
             pointer-events: none;
-            background: linear-gradient(
-                125deg,
-                rgba(255, 130, 175, 0.12) 0%,
-                rgba(255, 225, 120, 0.09) 16%,
-                rgba(110, 255, 200, 0.09) 32%,
-                rgba(110, 200, 255, 0.10) 48%,
-                rgba(255, 255, 255, 0) 68%,
-                rgba(210, 140, 255, 0.08) 100%
-            );
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.05) 100%);
         }
         .card:hover {
             transform: translateY(-4px);
