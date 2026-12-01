@@ -279,20 +279,32 @@ Pengujian unit mengisolasi logika bisnis murni di `app/Support/` tanpa ketergant
 
 ---
 
-## 4. Antarmuka Web Liquid Glass & Hasil Tangkapan Layar Filter
+## 4. Seni & Desain Antarmuka Web (*Liquid Glass Art*)
 
 Antarmuka web pada `resources/views/welcome.blade.php` dibangun tanpa *build step* tambahan menggunakan HTML, CSS modern, dan Vanilla JavaScript `fetch` yang terhubung langsung ke endpoint `/api/*`.
 
-### Fitur Visual & Interaksi UI
-1. **3D Cursor-Tracking Parallax Wallpaper (`.bg-3d`)**: Latar belakang terasering sawah (`public/images/terrace-bg.jpg`) bergerak halus mengikuti arah kursor menggunakan `requestAnimationFrame` dengan interpolasi *lerp* (`perspective(1100px)`, `translate3d`, `rotateX`, `rotateY`).
-2. **Kotak Besar Liquid Glass (`#liquidShell`)**: Seluruh aplikasi dibungkus dalam satu wadah kaca membulat (`border-radius: 44px`) dengan animasi kedatangan *slide* dari bawah ke atas (`@keyframes shellSlideUp`) saat halaman dimuat atau setelah login.
-3. **Efek Refraksi Optik & Dispersi Pelangi di Sudut**:
-   - Filter SVG `#liquid-refract` (`feTurbulence` + `feDisplacementMap`) pada `backdrop-filter` memberikan efek pembiasan cahaya seperti kaca berisi air.
-   - Pseudo-element `::after` dengan `mask-composite: exclude` menampilkan bias pelangi prismatik secara halus **hanya di ujung-ujung sudut** kontainer kaca.
-4. **Filter Kapsul Sliding & Kartu Hitam Liquid Glass**:
-   - Tiga filter (`Semua Produk`, `Alat Pertanian`, `Hasil Pertanian`) berada dalam satu kapsul kaca (`.filter-dock`) dengan indikator `#filterSlider` yang meluncur mulus saat berpindah tab.
-   - Saat jumlah kartu berubah akibat filter, tinggi `#liquidShell` beranimasi mengecil/membesar secara halus (`transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1)`).
-   - Setiap kartu produk (`.card`) memakai tema *black liquid glass* dan dapat diklik untuk membuka modal detail produk, membeli, mengubah, atau menghapus data.
+### 4.1 Konsep Artistik *Liquid Glass*
+Pendekatan visual **Liquid Glass** pada TaniNiaga terinspirasi dari fenomena optik nyata: bagaimana cahaya matahari menembus kaca bening maupun kaca gelap yang bersentuhan dengan air di depan lanskap alam (terasering sawah). Alih-alih menggunakan kartu solid datar atau *blur* buram yang menutupi latar belakang, desain ini membiarkan tekstur sawah tetap tajam dan hidup, sambil membiaskan tepian cahaya dan membentuk kedalaman ruang (*depth*).
+
+```mermaid
+flowchart LR
+    L1["Layer 1: 3D Parallax Wallpaper (.bg-3d)"] --> L2["Layer 2: SVG Optical Refraction (#liquid-refract)"]
+    L2 --> L3["Layer 3: Kotak Besar Liquid Glass (#liquidShell)"]
+    L3 --> L4["Layer 4: Kapsul Filter Sliding (.filter-dock)"]
+    L3 --> L5["Layer 5: Kartu Hitam Liquid Glass (.card)"]
+    L5 --> L6["Layer 6: Dispersi Pelangi di Sudut (::after mask)"]
+```
+
+### 4.2 Anatomi Teknis *Liquid Glass Art*
+
+| Komponen Visual | Teknik CSS / SVG / JS | Parameter Utama | Efek Artistik yang Dihasilkan |
+| :--- | :--- | :--- | :--- |
+| **3D Cursor-Tracking Wallpaper** | `.bg-3d` + `requestAnimationFrame` *lerp* (`0.08`) | `perspective(1100px)`, `translate3d`, `rotateX/Y`, `inset: -44px` | Latar terasering sawah bergerak halus mengikuti arah kursor sehingga terasa memiliki kedalaman 3 dimensi |
+| **Efek Patah Cahaya (Refraksi)** | Inline SVG Filter `#liquid-refract` (`feTurbulence` + `feDisplacementMap`) | `baseFrequency="0.012 0.016"`, `scale="16"`, `blur(2px)` | Objek di balik kaca tampak sedikit membelok/patah layaknya pensil di dalam gelas berisi air, tanpa mengaburkan teks |
+| **Smoked Black Liquid Glass** | `.card` *dark translucent gradient* + `::before` *sheen* | `rgba(12,16,14,0.48)` → `rgba(6,9,8,0.32)` + `border-radius: 30px` | Kontras tinggi untuk teks putih & harga emas di atas latar sawah yang terang |
+| **Dispersi Pelangi di Sudut** | `::after` + `mask-composite: exclude` | `linear-gradient(135deg)` spektrum RGB hanya di `0–18%` & `82–100%` | Meniru pembiasan prismatik cahaya pada ujung-ujung sudut kaca yang terkena air |
+| **Kapsul Filter Sliding** | `.filter-dock` + `#filterSlider` | `cubic-bezier(0.34, 1.45, 0.64, 1)` | Indikator kaca meluncur dengan efek *spring* saat berpindah antara *Semua Produk*, *Alat Pertanian*, dan *Hasil Pertanian* |
+| **Koreografi Gerak Kontainer** | `@keyframes shellSlideUp` + `transition: height` | `translateY(48px) -> 0` (0.65s), `height` (0.45s) | Kotak besar muncul dari bawah ke atas saat buka/refresh/login, dan menyusut/memanjang halus saat jumlah kartu berubah akibat filter |
 
 ### Tangkapan Layar Filter Produk
 
