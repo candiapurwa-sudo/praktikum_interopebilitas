@@ -18,12 +18,15 @@ class UpdateProductRequest extends FormRequest
         return [
             'name' => ['sometimes', 'required', 'string', 'min:3', 'max:150'],
             'category' => ['sometimes', 'required', Rule::in(Product::CATEGORIES)],
+            'subcategory' => ['nullable', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['sometimes', 'required', 'integer', 'min:100'],
             'stock' => ['sometimes', 'required', 'integer', 'min:0'],
             'unit' => ['sometimes', 'required', 'string', 'max:30'],
             'condition' => ['nullable', Rule::in(['baru', 'bekas', 'segar', 'olahan'])],
             'location' => ['nullable', 'string', 'max:100'],
+            'image' => ['nullable', 'string', 'max:255'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }
 

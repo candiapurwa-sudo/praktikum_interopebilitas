@@ -8,20 +8,59 @@ use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
 use App\Trait\EnsureProductOwnerTrait;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class ProductController extends Controller
 {
     use EnsureProductOwnerTrait;
 
+    private function storeUploadedImage(Request $request): ?string
+    {
+        if (! $request->hasFile('image_file')) {
+            return null;
+        }
+
+        $dir = public_path('uploads/products');
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $file = $request->file('image_file');
+        $filename = 'prod_'.Str::random(12).'.'.$file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        return '/uploads/products/'.$filename;
+    }
+
     /**
-     * Browse daftar produk alat & hasil pertanian (terfilter opsional).
+     * Browse daftar produk alat & hasil pertanian dengan filter detail.
      */
     public function browse(Request $request)
     {
-        $query = Product::with('seller:id,name,role')->latest();
+        $query = Product::with('seller:id,name,role,avatar');
 
         if ($request->filled('category')) {
             $query->where('category', $request->string('category'));
+        }
+
+        if ($request->filled('subcategory')) {
+            $query->where('subcategory', $request->string('subcategory'));
+        }
+
+        if ($request->filled('condition')) {
+            $query->where('condition', $request->string('condition'));
+        }
+
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', (int) $request->input('min_price'));
+        }
+
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', (int) $request->input('max_price'));
+        }
+
+        if ($request->boolean('in_stock')) {
+            $query->where('stock', '>', 0);
         }
 
         if ($request->filled('search')) {
@@ -29,26 +68,37 @@ class ProductController extends Controller
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                     ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhere('location', 'like', "%{$search}%");
+                    ->orWhere('location', 'like', "%{$search}%")
+                    ->orWhere('subcategory', 'like', "%{$search}%");
             });
         }
+
+        match ($request->input('sort', 'latest')) {
+            'price_asc' => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            'stock_desc' => $query->orderBy('stock', 'desc'),
+            default => $query->latest(),
+        };
 
         $products = $query->get()->map(fn (Product $product) => [
             'id' => $product->id,
             'user_id' => $product->user_id,
             'name' => $product->name,
             'category' => $product->category,
+            'subcategory' => $product->subcategory,
             'description' => $product->description,
             'price' => $product->price,
             'stock' => $product->stock,
             'unit' => $product->unit,
             'condition' => $product->condition,
             'location' => $product->location,
+            'image' => $product->image,
             'date' => $product->created_at?->diffForHumans(),
             'seller' => [
                 'id' => $product->seller?->id,
                 'name' => $product->seller?->name,
                 'role' => $product->seller?->role,
+                'avatar' => $product->seller?->avatar,
             ],
         ]);
 
@@ -62,7 +112,7 @@ class ProductController extends Controller
      */
     public function read(int $id)
     {
-        $product = Product::with('seller:id,name,role')->findOrFail($id);
+        $product = Product::with('seller:id,name,role,avatar')->findOrFail($id);
 
         return response()->json([
             'message' => 'Detail produk berhasil ditampilkan',
@@ -75,8 +125,13 @@ class ProductController extends Controller
      */
     public function add(StoreProductRequest $request)
     {
+        $data = $request->safe()->except(['image_file']);
+        if ($uploadedPath = $this->storeUploadedImage($request)) {
+            $data['image'] = $uploadedPath;
+        }
+
         $product = Product::create([
-            ...$request->validated(),
+            ...$data,
             'user_id' => $request->user()->id,
         ]);
 
@@ -94,7 +149,12 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
         $this->ensureProductOwner($request, $product);
 
-        $product->update($request->validated());
+        $data = $request->safe()->except(['image_file']);
+        if ($uploadedPath = $this->storeUploadedImage($request)) {
+            $data['image'] = $uploadedPath;
+        }
+
+        $product->update($data);
 
         return response()->json([
             'message' => 'Produk berhasil diubah',
