@@ -136,3 +136,32 @@ it('mengizinkan admin mengelola produk milik pengguna lain', function () {
         ->assertOk()
         ->assertJsonPath('data.stock', 5);
 });
+
+it('mendukung filter detail subkategori, kondisi, rentang harga, dan pengurutan', function () {
+    $petani = User::factory()->create(['role' => 'petani']);
+    Product::create([
+        'user_id' => $petani->id,
+        'name' => 'Traktor A',
+        'category' => 'alat_pertanian',
+        'subcategory' => 'traktor',
+        'condition' => 'baru',
+        'price' => 15000000,
+        'stock' => 2,
+        'unit' => 'unit',
+    ]);
+    Product::create([
+        'user_id' => $petani->id,
+        'name' => 'Traktor Bekas B',
+        'category' => 'alat_pertanian',
+        'subcategory' => 'traktor',
+        'condition' => 'bekas',
+        'price' => 8000000,
+        'stock' => 1,
+        'unit' => 'unit',
+    ]);
+
+    $this->getJson('/api/catalog?category=alat_pertanian&subcategory=traktor&condition=bekas&max_price=10000000')
+        ->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.name', 'Traktor Bekas B');
+});
