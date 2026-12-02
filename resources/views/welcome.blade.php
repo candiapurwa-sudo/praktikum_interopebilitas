@@ -534,6 +534,7 @@
         </div>
         <div class="nav-actions">
             <span id="authStatus" class="pill" style="cursor:default;" onclick="if(state.token) openProfileModal()" title="Klik untuk melihat/edit profil">Mode Tamu (Read-Only)</span>
+            <button id="btnWishlist" class="btn" style="display:none" onclick="openWishlistModal()">❤️ Favorit (<span id="wishCount">0</span>)</button>
             <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">🛒 Keranjang (<span id="cartCount">0</span>)</button>
             <button id="btnAddProduct" class="btn btn-primary" style="display:none" onclick="openProductModal()">+ Jual Produk</button>
             <button id="btnReports" class="btn" style="display:none" onclick="openReportsModal()">📊 Laporan &amp; Saldo</button>
@@ -584,6 +585,11 @@
         <button class="btn btn-sm" onclick="resetDetailFilters()">Reset Filter</button>
     </div>
 
+    <div id="storeBanner" style="display:none; margin-bottom:14px; padding:10px 16px; border-radius:20px; background:rgba(34,197,94,0.22); border:1px solid rgba(134,239,172,0.5); justify-content:space-between; align-items:center;">
+        <span id="storeBannerText" style="font-weight:700;"></span>
+        <button class="btn btn-sm" onclick="clearSellerFilter()">Lihat Semua Toko</button>
+    </div>
+
     <div id="productGrid" class="grid"></div>
 </div>
 
@@ -621,6 +627,17 @@
                 <tbody id="ordersBody"></tbody>
             </table>
         </div>
+    </div>
+</div>
+
+<!-- Wishlist Modal -->
+<div id="wishlistModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('wishlistModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>❤️ Produk Favorit (Wishlist)</h3>
+            <button class="btn btn-sm" onclick="closeModal('wishlistModal')">✕</button>
+        </div>
+        <div id="wishlistList"></div>
     </div>
 </div>
 
@@ -809,13 +826,17 @@
             </div>
             <div class="form-row">
                 <div class="form-group">
-                    <label>Harga (Rp)</label>
+                    <label>Harga Jual (Rp)</label>
                     <input type="number" id="prodPrice" required min="100">
                 </div>
                 <div class="form-group">
-                    <label>Stok</label>
-                    <input type="number" id="prodStock" required min="0">
+                    <label>Harga Coret / Asli (Opsional)</label>
+                    <input type="number" id="prodOriginalPrice" min="100" placeholder="Jika ada diskon">
                 </div>
+            </div>
+            <div class="form-group">
+                <label>Stok</label>
+                <input type="number" id="prodStock" required min="0">
             </div>
             <div class="form-group">
                 <label>Lokasi</label>
@@ -988,6 +1009,9 @@ const state = {
     selectedCartIds: new Set(),
     orderStatusFilter: '',
     orders: [],
+    wishlistIds: new Set(),
+    wishlistItems: [],
+    sellerFilter: null,
 };
 
 const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -1063,6 +1087,7 @@ function syncAuthUI() {
     }
     document.getElementById('btnLogin').style.display = loggedIn ? 'none' : 'inline-flex';
     document.getElementById('btnLogout').style.display = loggedIn ? 'inline-flex' : 'none';
+    document.getElementById('btnWishlist').style.display = loggedIn ? 'inline-flex' : 'none';
     document.getElementById('btnCart').style.display = loggedIn ? 'inline-flex' : 'none';
     document.getElementById('btnAddProduct').style.display =
         loggedIn && state.abilities.includes('products:create') ? 'inline-flex' : 'none';
@@ -1070,7 +1095,10 @@ function syncAuthUI() {
         loggedIn && ['petani', 'admin'].includes(state.user?.role) ? 'inline-flex' : 'none';
     document.getElementById('btnOrders').style.display =
         loggedIn && state.abilities.includes('orders:read') ? 'inline-flex' : 'none';
-    if (loggedIn) loadCart();
+    if (loggedIn) {
+        loadCart();
+        loadWishlist();
+    }
 }
 
 async function loadProducts() {
@@ -1091,6 +1119,7 @@ async function loadProducts() {
     if (sort) params.set('sort', sort);
     if (inStock) params.set('in_stock', '1');
     if (search) params.set('search', search);
+    if (state.sellerFilter) params.set('seller_id', state.sellerFilter.id);
 
     const endpoint = state.token && state.abilities.includes('products:read')
         ? `/api/products?${params}`
@@ -1121,6 +1150,9 @@ function renderProducts() {
             const canBuy = Boolean(state.token) && p.stock > 0;
             const imgSrc = p.image || defaultProdImg;
 
+            const isWish = state.wishlistIds.has(p.id);
+            const hasDisc = p.discount_percent > 0 && p.original_price > p.price;
+
             return `
             <article class="card" style="animation-delay:${Math.min(idx * 35, 210)}ms" onclick="openDetailModal(${p.id})">
                 <div class="card-img-wrap">
@@ -1129,23 +1161,28 @@ function renderProducts() {
                 <div class="card-top">
                     <span class="badge ${isAlat ? 'badge-alat' : 'badge-hasil'}">${isAlat ? 'Alat Pertanian' : 'Hasil Pertanian'}</span>
                     <div style="display:flex; gap:4px;">
+                        ${hasDisc ? `<span class="badge btn-danger">-${p.discount_percent}%</span>` : ''}
                         ${p.subcategory ? `<span class="badge badge-cond">${escapeHtml(p.subcategory.replace('_',' '))}</span>` : ''}
                         ${p.condition ? `<span class="badge badge-cond">${escapeHtml(p.condition)}</span>` : ''}
                     </div>
                 </div>
                 <h3>${escapeHtml(p.name)}</h3>
                 <p class="desc">${escapeHtml(p.description || '-')}</p>
-                <div class="price">${rupiah(p.price)} <small style="font-weight:400;color:var(--muted);">/ ${escapeHtml(p.unit)}</small></div>
+                <div class="price">
+                    ${rupiah(p.price)} <small style="font-weight:400;color:var(--muted);">/ ${escapeHtml(p.unit)}</small>
+                    ${hasDisc ? `<div style="font-size:0.76rem; color:rgba(255,255,255,0.55); text-decoration:line-through; font-weight:500;">${rupiah(p.original_price)}</div>` : ''}
+                </div>
                 <div class="meta">
-                    <span>Stok: <strong>${p.stock}</strong> ${escapeHtml(p.unit)}</span>
+                    <span>Stok: <strong>${p.stock}</strong> ${escapeHtml(p.unit)} • Terjual ${p.sold_count || 0}</span>
                     <span>📍 ${escapeHtml(p.location || 'Indonesia')}</span>
                 </div>
                 <div class="meta">
-                    <span>Penjual: ${escapeHtml(p.seller?.name || '-')}</span>
+                    <span style="cursor:pointer; text-decoration:underline dotted rgba(255,255,255,0.45);" onclick="event.stopPropagation(); filterBySeller(${p.seller?.id}, '${escapeHtml(p.seller?.name || '')}')" title="Lihat etalase penjual">🏪 ${escapeHtml(p.seller?.name || '-')}</span>
                     <span>${p.reviews_count ? `⭐ ${p.average_rating} (${p.reviews_count})` : 'Belum ada ulasan'}</span>
                 </div>
                 <div class="card-actions" onclick="event.stopPropagation()">
                     ${canBuy ? `<button class="btn btn-accent btn-sm" onclick="addToCart(${p.id})">+ Keranjang</button>` : ''}
+                    ${state.token ? `<button class="btn btn-sm" onclick="toggleWishlist(${p.id})" title="Simpan ke Favorit">${isWish ? '❤️' : '🤍'}</button>` : ''}
                     ${canEdit ? `<button class="btn btn-sm" onclick="openProductModal(${p.id})">Edit</button>` : ''}
                     ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Hapus</button>` : ''}
                 </div>
@@ -1204,18 +1241,31 @@ async function openDetailModal(id) {
             ${!state.token ? `<button class="btn btn-primary" onclick="closeModal('detailModal'); openAuthModal()">Masuk untuk Membeli</button>` : ''}
         </div>
         <div id="detailReviews" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.18); font-size:0.84rem;">Memuat ulasan...</div>
+        <div id="detailQuestions" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.18); font-size:0.84rem;">Memuat diskusi...</div>
     `;
     document.getElementById('detailModal').classList.add('open');
 
     try {
-        const rev = await api(`/api/products/${p.id}/reviews`);
+        const [rev, qRes] = await Promise.all([
+            api(`/api/products/${p.id}/reviews`),
+            api(`/api/products/${p.id}/questions`),
+        ]);
         const list = rev.data || [];
         document.getElementById('detailReviews').innerHTML = list.length
             ? `<div style="font-weight:700; margin-bottom:6px;">⭐ ${rev.average_rating} / 5 (${rev.reviews_count} ulasan)</div>` +
               list.map(r => `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);"><strong>${escapeHtml(r.user?.name || 'Pembeli')}</strong> • ${'⭐'.repeat(r.rating)}<div style="color:var(--muted);">${escapeHtml(r.comment || '')}</div></div>`).join('')
             : '<span style="color:var(--muted);">Belum ada ulasan untuk produk ini.</span>';
+
+        const qList = qRes.data || [];
+        document.getElementById('detailQuestions').innerHTML =
+            `<div style="font-weight:700; margin-bottom:6px;">💬 Diskusi &amp; Tanya Penjual (${qList.length})</div>` +
+            (qList.length
+                ? qList.map(q => `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);"><strong>${escapeHtml(q.user?.name || '-')}</strong> <small style="color:var(--muted);">(${escapeHtml(q.user?.role || '')})</small><div>${escapeHtml(q.message)}</div></div>`).join('')
+                : '<div style="color:var(--muted); margin-bottom:6px;">Belum ada pertanyaan.</div>') +
+            (state.token ? `<form onsubmit="submitQuestion(event, ${p.id})" style="display:flex; gap:6px; margin-top:8px;"><input id="qInput" type="text" required placeholder="Tanya stok, kondisi, atau pengiriman..."><button class="btn btn-sm btn-primary">Kirim</button></form>` : '');
     } catch (_) {
         document.getElementById('detailReviews').innerHTML = '';
+        document.getElementById('detailQuestions').innerHTML = '';
     }
 }
 
@@ -1358,6 +1408,7 @@ function openProductModal(id = null) {
     document.getElementById('prodSubcategory').value = p?.subcategory || 'traktor';
     document.getElementById('prodCondition').value = p?.condition || 'baru';
     document.getElementById('prodPrice').value = p ? p.price : '';
+    document.getElementById('prodOriginalPrice').value = p?.original_price || '';
     document.getElementById('prodStock').value = p ? p.stock : '';
     document.getElementById('prodUnit').value = p ? p.unit : 'unit';
     document.getElementById('prodLocation').value = p?.location || '';
@@ -1376,6 +1427,8 @@ async function submitProduct(e) {
     fd.append('subcategory', document.getElementById('prodSubcategory').value);
     fd.append('condition', document.getElementById('prodCondition').value);
     fd.append('price', document.getElementById('prodPrice').value);
+    const origP = document.getElementById('prodOriginalPrice').value;
+    if (origP) fd.append('original_price', origP);
     fd.append('stock', document.getElementById('prodStock').value);
     fd.append('unit', document.getElementById('prodUnit').value);
     fd.append('location', document.getElementById('prodLocation').value);
@@ -1688,6 +1741,78 @@ function setRating(n) {
     document.querySelectorAll('#starPicker .star-btn').forEach((btn, i) => {
         btn.classList.toggle('active', i < n);
     });
+}
+
+async function loadWishlist() {
+    if (!state.token) return;
+    try {
+        const res = await api('/api/wishlist');
+        state.wishlistItems = res.data || [];
+        state.wishlistIds = new Set(res.product_ids || []);
+        document.getElementById('wishCount').textContent = state.wishlistIds.size;
+        renderProducts();
+    } catch (_) {}
+}
+
+async function toggleWishlist(productId) {
+    try {
+        const res = await api('/api/wishlist/toggle', {
+            method: 'POST',
+            body: JSON.stringify({ product_id: productId }),
+        });
+        await loadWishlist();
+        showAlert(res.message);
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+function openWishlistModal() {
+    const list = document.getElementById('wishlistList');
+    const items = state.wishlistItems || [];
+    list.innerHTML = items.length
+        ? items.map(w => `
+            <div class="cart-item-row">
+                <img src="${escapeHtml(w.product?.image || defaultProdImg)}" alt="" style="cursor:pointer;" onclick="closeModal('wishlistModal'); openDetailModal(${w.product_id})">
+                <div style="flex:1; cursor:pointer;" onclick="closeModal('wishlistModal'); openDetailModal(${w.product_id})">
+                    <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(w.product?.name || '-')}</div>
+                    <div style="font-size:0.8rem; color:#fde68a;">${rupiah(w.product?.price || 0)}</div>
+                </div>
+                <button class="btn btn-accent btn-sm" onclick="addToCart(${w.product_id})">+ Keranjang</button>
+                <button class="btn btn-danger btn-sm" onclick="toggleWishlist(${w.product_id}).then(openWishlistModal)">✕</button>
+            </div>`).join('')
+        : '<p style="color:var(--muted);">Belum ada produk favorit.</p>';
+    document.getElementById('wishlistModal').classList.add('open');
+}
+
+function filterBySeller(sellerId, sellerName) {
+    if (!sellerId) return;
+    state.sellerFilter = { id: sellerId, name: sellerName };
+    document.getElementById('storeBanner').style.display = 'flex';
+    document.getElementById('storeBannerText').textContent = `🏪 Etalase Toko: ${sellerName}`;
+    loadProducts();
+}
+
+function clearSellerFilter() {
+    state.sellerFilter = null;
+    document.getElementById('storeBanner').style.display = 'none';
+    loadProducts();
+}
+
+async function submitQuestion(e, productId) {
+    e.preventDefault();
+    const input = document.getElementById('qInput');
+    if (!input || !input.value.trim()) return;
+    try {
+        await api(`/api/products/${productId}/questions`, {
+            method: 'POST',
+            body: JSON.stringify({ message: input.value.trim() }),
+        });
+        openDetailModal(productId);
+        showAlert('Pesan diskusi terkirim!');
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
 }
 
 async function submitReview(e) {
