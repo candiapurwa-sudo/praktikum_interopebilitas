@@ -470,6 +470,7 @@
             <span class="sub">Marketplace Alat & Hasil Pertanian</span>
         </div>
         <div class="nav-actions">
+            <span id="realtimeBadge" class="pill" style="border-color:rgba(74,222,128,0.55);">🟢 Live Real-Time</span>
             <span id="authStatus" class="pill">Mode Tamu (Read-Only)</span>
             <button id="btnProfile" class="btn" style="display:none" onclick="openProfileModal()">👤 Profil</button>
             <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">🛒 Keranjang (<span id="cartCount">0</span>)</button>
@@ -799,7 +800,7 @@ const state = {
 
 const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
 const defaultAvatar = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#1b4332"/><circle cx="40" cy="30" r="14" fill="#d9f99d"/><path d="M16 70 C16 52 64 52 64 70" fill="#d9f99d"/></svg>');
-const defaultProdImg = '/images/products/traktor-mini.svg';
+const defaultProdImg = '/images/products/traktor-mini.jpg';
 
 function playShellEntrance() {
     const shell = document.getElementById('liquidShell');
@@ -1366,6 +1367,37 @@ loadProducts();
         requestAnimationFrame(animateBg);
     }
     requestAnimationFrame(animateBg);
+})();
+
+// Real-Time Server-Sent Events (SSE)
+(() => {
+    const badge = document.getElementById('realtimeBadge');
+    let lastVersion = '0';
+
+    function connectStream() {
+        const es = new EventSource(`/api/stream?last_version=${encodeURIComponent(lastVersion)}`);
+        es.onopen = () => {
+            if (badge) badge.textContent = '🟢 Live Real-Time';
+        };
+        es.addEventListener('marketplace', e => {
+            try {
+                const payload = JSON.parse(e.data);
+                if (payload.version) lastVersion = payload.version;
+                loadProducts();
+                if (state.token) {
+                    loadCart();
+                    if (document.getElementById('ordersPanel').classList.contains('show')) loadOrders();
+                }
+                if (payload.message) showAlert(`⚡ Real-time: ${payload.message}`);
+            } catch (_) {}
+        });
+        es.onerror = () => {
+            if (badge) badge.textContent = '🟡 Reconnecting...';
+            es.close();
+            setTimeout(connectStream, 3000);
+        };
+    }
+    connectStream();
 })();
 </script>
 </body>

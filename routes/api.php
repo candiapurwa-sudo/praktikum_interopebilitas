@@ -4,13 +4,16 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\StreamController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('register', [AuthController::class, 'register']);
 Route::post('login', [AuthController::class, 'login']);
 
-// Katalog publik (read-only) untuk tampilan awal UI marketplace
+// Katalog publik (read-only) & stream real-time SSE
 Route::get('catalog', [ProductController::class, 'browse']);
+Route::get('stream', [StreamController::class, 'events']);
+Route::get('realtime/status', [StreamController::class, 'status']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);

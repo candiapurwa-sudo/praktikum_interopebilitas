@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
 use App\Models\Product;
+use App\Support\RealtimeBroadcaster;
 use App\Trait\EnsureProductOwnerTrait;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -135,6 +136,8 @@ class ProductController extends Controller
             'user_id' => $request->user()->id,
         ]);
 
+        RealtimeBroadcaster::touch('product_created', "Produk baru: {$product->name}");
+
         return response()->json([
             'message' => 'Produk berhasil ditambahkan',
             'data' => $product,
@@ -156,6 +159,8 @@ class ProductController extends Controller
 
         $product->update($data);
 
+        RealtimeBroadcaster::touch('product_updated', "Produk diperbarui: {$product->name}");
+
         return response()->json([
             'message' => 'Produk berhasil diubah',
             'data' => $product->fresh(),
@@ -170,7 +175,10 @@ class ProductController extends Controller
         $product = Product::findOrFail($id);
         $this->ensureProductOwner($request, $product);
 
+        $name = $product->name;
         $product->delete();
+
+        RealtimeBroadcaster::touch('product_deleted', "Produk dihapus: {$name}");
 
         return response()->json([
             'message' => 'Produk berhasil dihapus',

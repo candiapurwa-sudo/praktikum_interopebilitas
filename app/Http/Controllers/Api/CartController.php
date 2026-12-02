@@ -10,6 +10,7 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\Product;
 use App\Support\OrderCalculator;
+use App\Support\RealtimeBroadcaster;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -147,6 +148,8 @@ class CartController extends Controller
 
             return $createdOrders;
         });
+
+        RealtimeBroadcaster::touch('checkout_completed', 'Checkout baru selesai & stok produk diperbarui');
 
         return response()->json([
             'message' => 'Checkout berhasil! Pesanan sedang diproses.',

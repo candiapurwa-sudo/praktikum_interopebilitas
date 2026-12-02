@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Support\OrderCalculator;
 use App\Support\ProductOwnership;
+use App\Support\RealtimeBroadcaster;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -79,6 +80,8 @@ class OrderController extends Controller
         );
 
         $order->update($request->validated());
+
+        RealtimeBroadcaster::touch('order_updated', "Status pesanan #{$order->id} diubah menjadi {$order->status}");
 
         return response()->json([
             'message' => 'Status pesanan berhasil diperbarui',
