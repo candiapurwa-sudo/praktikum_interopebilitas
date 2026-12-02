@@ -81,7 +81,7 @@ class ProductController extends Controller
             default => $query->latest(),
         };
 
-        $products = $query->get()->map(fn (Product $product) => [
+        $format = fn (Product $product) => [
             'id' => $product->id,
             'user_id' => $product->user_id,
             'name' => $product->name,
@@ -101,10 +101,23 @@ class ProductController extends Controller
                 'role' => $product->seller?->role,
                 'avatar' => $product->seller?->avatar,
             ],
-        ]);
+        ];
+
+        if ($request->filled('per_page')) {
+            $paginated = $query->paginate(max(1, min(50, (int) $request->input('per_page'))));
+
+            return response()->json([
+                'data' => collect($paginated->items())->map($format)->values(),
+                'meta' => [
+                    'current_page' => $paginated->currentPage(),
+                    'last_page' => $paginated->lastPage(),
+                    'total' => $paginated->total(),
+                ],
+            ]);
+        }
 
         return response()->json([
-            'data' => $products,
+            'data' => $query->get()->map($format),
         ]);
     }
 

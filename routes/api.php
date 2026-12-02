@@ -3,17 +3,22 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\SellerReportController;
 use App\Http\Controllers\Api\StreamController;
 use Illuminate\Support\Facades\Route;
 
-Route::post('register', [AuthController::class, 'register']);
-Route::post('login', [AuthController::class, 'login']);
+Route::middleware('throttle:auth')->group(function () {
+    Route::post('register', [AuthController::class, 'register']);
+    Route::post('login', [AuthController::class, 'login']);
+});
 
-// Katalog publik (read-only) & stream real-time SSE
+// Katalog publik (read-only), stream real-time, & webhook payment idempoten
 Route::get('catalog', [ProductController::class, 'browse']);
 Route::get('stream', [StreamController::class, 'events']);
 Route::get('realtime/status', [StreamController::class, 'status']);
+Route::post('webhooks/payment', [PaymentController::class, 'webhook']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('logout', [AuthController::class, 'logout']);
@@ -44,16 +49,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/cart/{id}', [CartController::class, 'update']);
     Route::delete('/cart/{id}', [CartController::class, 'destroy']);
 
-    Route::middleware('abilities:orders:create')->group(function () {
+    Route::middleware(['abilities:orders:create', 'throttle:checkout'])->group(function () {
         Route::post('/cart/checkout', [CartController::class, 'checkout']);
         Route::post('/orders', [OrderController::class, 'store']);
+        Route::post('/payments/qris', [PaymentController::class, 'createQris']);
     });
 
     Route::middleware('abilities:orders:read')->group(function () {
         Route::get('/orders', [OrderController::class, 'index']);
+        Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel']);
+        Route::post('/orders/{id}/complete', [OrderController::class, 'complete']);
     });
 
     Route::middleware('abilities:orders:update')->group(function () {
         Route::patch('/orders/{id}/status', [OrderController::class, 'updateStatus']);
     });
+
+    // Laporan penjualan, ekspor CSV, dan penarikan dana (withdrawal)
+    Route::get('/seller/reports', [SellerReportController::class, 'summary']);
+    Route::get('/seller/reports/export', [SellerReportController::class, 'exportCsv']);
+    Route::get('/withdrawals', [SellerReportController::class, 'withdrawals']);
+    Route::post('/withdrawals', [SellerReportController::class, 'requestWithdrawal']);
+    Route::patch('/withdrawals/{id}', [SellerReportController::class, 'processWithdrawal']);
 });
