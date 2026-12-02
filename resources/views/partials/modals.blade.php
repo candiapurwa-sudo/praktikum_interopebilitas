@@ -1,6 +1,6 @@
 <!-- Detail Modal (PDP) -->
 <div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detailModal')">
-    <div class="modal" style="max-width:620px;">
+    <div class="modal liquid-glass-surface" style="max-width:640px;">
         <div class="modal-header"><h3 id="detailTitle">Detail Produk</h3><button class="btn btn-sm" onclick="closeModal('detailModal')">✕</button></div>
         <div id="detailBody" style="display:flex; flex-direction:column; gap:10px;"></div>
     </div>
@@ -8,7 +8,7 @@
 
 <!-- Auth Modal (Login, Register, OTP/Lupa Password) -->
 <div id="authModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('authModal')">
-    <div class="modal">
+    <div class="modal liquid-glass-surface">
         <div class="modal-header"><h3 id="authTitle">Masuk ke TaniNiaga</h3><button class="btn btn-sm" onclick="closeModal('authModal')">✕</button></div>
         <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
             <button class="btn btn-sm btn-primary" onclick="switchAuthTab('login')">Login</button>
@@ -44,7 +44,7 @@
 
 <!-- Profile & KYC Modal -->
 <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('profileModal')">
-    <div class="modal">
+    <div class="modal liquid-glass-surface">
         <div class="modal-header"><h3>👤 Profil &amp; Verifikasi KYC</h3><button class="btn btn-sm" onclick="closeModal('profileModal')">✕</button></div>
         <form onsubmit="submitProfile(event)">
             <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
@@ -67,7 +67,7 @@
 
 <!-- Product Modal -->
 <div id="productModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('productModal')">
-    <div class="modal">
+    <div class="modal liquid-glass-surface">
         <div class="modal-header"><h3 id="productModalTitle">Tambah Produk</h3><button class="btn btn-sm" onclick="closeModal('productModal')">✕</button></div>
         <form onsubmit="submitProduct(event)">
             <input type="hidden" id="prodId">
@@ -106,51 +106,66 @@
     </div>
 </div>
 
-<!-- Payment & Escrow Checkout Modal -->
+<!-- Payment & Escrow Checkout Modal (2-Column Asymmetric Split + Stepper) -->
 <div id="paymentModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('paymentModal')">
-    <div class="modal" style="max-width:600px;">
-        <div class="modal-header"><h3>💳 Pembayaran Escrow &amp; Logistik</h3><button class="btn btn-sm" onclick="closeModal('paymentModal')">✕</button></div>
+    <div class="modal liquid-glass-surface" style="max-width:860px;">
+        <div class="modal-header"><h3>💳 Checkout Escrow &amp; Logistik Adaptif</h3><button class="btn btn-sm" onclick="closeModal('paymentModal')">✕</button></div>
+        <div class="stepper">
+            <span class="active">1. Alamat &amp; Kurir</span>
+            <span class="active">2. Pembayaran Escrow</span>
+            <span>3. Konfirmasi</span>
+        </div>
         <form onsubmit="submitPayment(event)">
-            <div id="paymentSummary" style="font-size:0.84rem; color:var(--muted); margin-bottom:10px; padding:10px 12px; border-radius:16px; background:rgba(255,255,255,0.08);"></div>
-            <div class="form-row">
-                <div class="form-group"><label>Pilih Alamat Tersimpan</label><select id="payAddressSelect" onchange="onAddressSelectChange()"></select></div>
-                <div class="form-group"><label>Provinsi Tujuan</label><select id="payProvince" onchange="recalcCheckoutTotals()"><option value="Jawa Barat">Jawa Barat</option><option value="Jawa Tengah">Jawa Tengah</option><option value="Jawa Timur">Jawa Timur</option><option value="DI Yogyakarta">DI Yogyakarta</option><option value="Aceh">Aceh</option></select></div>
-            </div>
-            <div class="form-group">
-                <label>Alamat Tujuan Pengiriman</label>
-                <textarea id="payAddress" required rows="2"></textarea>
-                <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="confirmAddressCheck" required> Saya pastikan alamat tujuan sudah benar</label>
-            </div>
-            <div class="form-row">
-                <div class="form-group"><label>Opsi Kurir</label><select id="payLogisticsMode" onchange="recalcCheckoutTotals()"><option value="standard">Standar / Kargo Truk</option><option value="instant">Instan / Same-Day</option></select></div>
-                <div class="form-group"><label>Kode Voucher (PANENRAYA10)</label><div style="display:flex;gap:4px;"><input type="text" id="payVoucherCode" placeholder="Kode Promo"><button type="button" class="btn btn-sm btn-primary" onclick="applyVoucherCode()">Pakai</button></div></div>
-            </div>
-            <div class="form-group">
-                <label>Metode Pembayaran (Rekening Bersama / Escrow)</label>
-                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                    <label class="pay-option"><input type="radio" name="payMethod" value="qris" checked onchange="togglePayView()"><div><strong>📱 QRIS</strong></div></label>
-                    <label class="pay-option"><input type="radio" name="payMethod" value="va_bank" onchange="togglePayView()"><div><strong>🏦 Virtual Account</strong></div></label>
-                    <label class="pay-option"><input type="radio" name="payMethod" value="cod" onchange="togglePayView()"><div><strong>🚚 COD</strong></div></label>
-                    <label class="pay-option"><input type="radio" name="payMethod" value="paylater_tani" onchange="togglePayView()"><div><strong>🌾 PayLater Tani</strong></div></label>
+            <div class="checkout-split">
+                <div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Pilih Alamat Tersimpan</label><select id="payAddressSelect" onchange="onAddressSelectChange()"></select></div>
+                        <div class="form-group"><label>Provinsi Tujuan</label><select id="payProvince" onchange="recalcCheckoutTotals()"><option value="Jawa Barat">Jawa Barat</option><option value="Jawa Tengah">Jawa Tengah</option><option value="Jawa Timur">Jawa Timur</option><option value="DI Yogyakarta">DI Yogyakarta</option><option value="Aceh">Aceh</option></select></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Alamat Tujuan Pengiriman</label>
+                        <textarea id="payAddress" required rows="2"></textarea>
+                        <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="confirmAddressCheck" required> Saya pastikan alamat tujuan sudah benar</label>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label>Opsi Kurir</label><select id="payLogisticsMode" onchange="recalcCheckoutTotals()"><option value="standard">Standar / Kargo Truk</option><option value="instant">Instan / Same-Day</option></select></div>
+                        <div class="form-group"><label>Kode Voucher (PANENRAYA10)</label><div style="display:flex;gap:4px;"><input type="text" id="payVoucherCode" placeholder="Kode Promo"><button type="button" class="btn btn-sm btn-primary" onclick="applyVoucherCode()">Pakai</button></div></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Metode Pembayaran (Rekening Bersama / Escrow)</label>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                            <label class="pay-option"><input type="radio" name="payMethod" value="qris" checked onchange="togglePayView()"><div><strong>📱 QRIS</strong></div></label>
+                            <label class="pay-option"><input type="radio" name="payMethod" value="va_bank" onchange="togglePayView()"><div><strong>🏦 Virtual Account</strong></div></label>
+                            <label class="pay-option"><input type="radio" name="payMethod" value="cod" onchange="togglePayView()"><div><strong>🚚 COD</strong></div></label>
+                            <label class="pay-option"><input type="radio" name="payMethod" value="paylater_tani" onchange="togglePayView()"><div><strong>🌾 PayLater Tani</strong></div></label>
+                        </div>
+                        <div id="qrisPreview" class="qris-box"><div style="font-weight:800;font-size:0.84rem;">QRIS TaniNiaga Escrow</div><div id="qrisAmount" class="tabular" style="font-weight:700;color:#15803d;margin-top:4px;"></div></div>
+                        <div id="vaPreview" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(59,130,246,0.2);font-size:0.82rem;">🏦 VA Bank Mandiri / BRI: <strong class="tabular">8800-1234-5678-901</strong></div>
+                        <div id="codPreview" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(245,158,11,0.2);font-size:0.82rem;">💵 Bayar tunai ke kurir saat barang tiba.</div>
+                        <div id="paylaterPreview" style="display:none;margin-top:8px;padding:10px;border-radius:10px;background:rgba(16,185,129,0.2);font-size:0.82rem;">🌾 Tempo Panen 30 Hari khusus Mitra Terverifikasi KYC.</div>
+                    </div>
                 </div>
-                <div id="qrisPreview" class="qris-box"><div style="font-weight:800;font-size:0.84rem;">QRIS TaniNiaga Escrow</div><div id="qrisAmount" style="font-weight:700;color:#15803d;margin-top:4px;"></div></div>
-                <div id="vaPreview" style="display:none;margin-top:8px;padding:10px;border-radius:12px;background:rgba(59,130,246,0.2);font-size:0.82rem;">🏦 VA Bank Mandiri / BRI: <strong>8800-1234-5678-901</strong></div>
-                <div id="codPreview" style="display:none;margin-top:8px;padding:10px;border-radius:12px;background:rgba(245,158,11,0.2);font-size:0.82rem;">💵 Bayar tunai ke kurir saat barang tiba.</div>
-                <div id="paylaterPreview" style="display:none;margin-top:8px;padding:10px;border-radius:12px;background:rgba(34,197,94,0.2);font-size:0.82rem;">🌾 Tempo Panen 30 Hari khusus Mitra Terverifikasi KYC.</div>
+                <div class="checkout-sticky">
+                    <strong style="display:block; margin-bottom:8px;">Ringkasan Pesanan</strong>
+                    <div id="paymentSummary" class="tabular" style="font-size:0.82rem; color:var(--muted); margin-bottom:12px;"></div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn" style="flex:1;justify-content:center;" onclick="closeModal('paymentModal');openCartModal();">← Kembali</button>
+                        <button type="submit" class="btn btn-primary" style="flex:2;justify-content:center;">Bayar &amp; Pesan</button>
+                    </div>
+                </div>
             </div>
-            <div style="display:flex; gap:8px;"><button type="button" class="btn" style="flex:1;justify-content:center;" onclick="closeModal('paymentModal');openCartModal();">← Kembali</button><button type="submit" class="btn btn-accent" style="flex:2;justify-content:center;">Bayar &amp; Buat Pesanan</button></div>
         </form>
     </div>
 </div>
 
 <!-- Wishlist Modal -->
 <div id="wishlistModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('wishlistModal')">
-    <div class="modal"><div class="modal-header"><h3>❤️ Produk Favorit</h3><button class="btn btn-sm" onclick="closeModal('wishlistModal')">✕</button></div><div id="wishlistList"></div></div>
+    <div class="modal liquid-glass-surface"><div class="modal-header"><h3>❤️ Produk Favorit</h3><button class="btn btn-sm" onclick="closeModal('wishlistModal')">✕</button></div><div id="wishlistList"></div></div>
 </div>
 
 <!-- Riwayat Transaksi Modal -->
 <div id="ordersModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('ordersModal')">
-    <div class="modal" style="max-width:980px;">
+    <div class="modal liquid-glass-surface" style="max-width:980px;">
         <div class="modal-header"><h3>📜 Riwayat Transaksi &amp; Lacak Pesanan</h3><div style="display:flex;gap:8px;"><button class="btn btn-sm" onclick="loadOrders()">↻ Refresh</button><button class="btn btn-sm" onclick="closeModal('ordersModal')">✕</button></div></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="orderFilterTabs">
             <button class="btn btn-sm btn-primary" onclick="setOrderFilter(this,'')">Semua</button>
@@ -160,13 +175,13 @@
             <button class="btn btn-sm" onclick="setOrderFilter(this,'completed')">✅ Sudah Tiba</button>
             <button class="btn btn-sm" onclick="setOrderFilter(this,'cancelled')">✕ Dibatalkan</button>
         </div>
-        <div style="overflow-x:auto;"><table><thead><tr><th>ID</th><th>Tanggal</th><th>Produk</th><th>Pembeli</th><th>Total</th><th>Tracking &amp; Status</th><th>Aksi</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
+        <div class="table-wrap liquid-glass-surface"><table><thead><tr><th>ID</th><th>Tanggal</th><th>Produk</th><th>Pembeli</th><th class="num">Total</th><th class="center">Tracking &amp; Status</th><th>Aksi</th></tr></thead><tbody id="ordersBody"></tbody></table></div>
     </div>
 </div>
 
 <!-- Review & Dispute Modals -->
 <div id="reviewModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reviewModal')">
-    <div class="modal"><div class="modal-header"><h3>⭐ Beri Ulasan</h3><button class="btn btn-sm" onclick="closeModal('reviewModal')">✕</button></div>
+    <div class="modal liquid-glass-surface"><div class="modal-header"><h3>⭐ Beri Ulasan</h3><button class="btn btn-sm" onclick="closeModal('reviewModal')">✕</button></div>
         <form onsubmit="submitReview(event)"><input type="hidden" id="revOrderId"><p id="revProdName" style="font-weight:700;margin-bottom:6px;"></p>
             <div class="star-picker" id="starPicker"><button type="button" class="star-btn active" onclick="setRating(1)">⭐</button><button type="button" class="star-btn active" onclick="setRating(2)">⭐</button><button type="button" class="star-btn active" onclick="setRating(3)">⭐</button><button type="button" class="star-btn active" onclick="setRating(4)">⭐</button><button type="button" class="star-btn active" onclick="setRating(5)">⭐</button></div>
             <input type="hidden" id="revRating" value="5"><div class="form-group"><textarea id="revComment" rows="3" placeholder="Tulis ulasan Anda..."></textarea></div>
@@ -176,7 +191,7 @@
 </div>
 
 <div id="disputeModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('disputeModal')">
-    <div class="modal"><div class="modal-header"><h3>⚖️ Ajukan Komplain / Retur</h3><button class="btn btn-sm" onclick="closeModal('disputeModal')">✕</button></div>
+    <div class="modal liquid-glass-surface"><div class="modal-header"><h3>⚖️ Ajukan Komplain / Retur</h3><button class="btn btn-sm" onclick="closeModal('disputeModal')">✕</button></div>
         <form onsubmit="submitDispute(event)"><input type="hidden" id="disputeOrderId">
             <div class="form-group"><label>Alasan Komplain</label><input type="text" id="disputeReason" required placeholder="Barang rusak / tidak sesuai"></div>
             <div class="form-group"><label>Deskripsi Detail</label><textarea id="disputeDesc" required rows="3" placeholder="Jelaskan kendala barang..."></textarea></div>
@@ -202,7 +217,7 @@
 
 <!-- Seller Center Modal -->
 <div id="reportsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reportsModal')">
-    <div class="modal" style="max-width:640px;">
+    <div class="modal liquid-glass-surface" style="max-width:640px;">
         <div class="modal-header"><h3>📊 Seller Center &amp; Dompet Escrow</h3><button class="btn btn-sm" onclick="closeModal('reportsModal')">✕</button></div>
         <div id="reportStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"></div>
         <div style="margin-bottom:12px;"><div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Grafik Pendapatan Harian</div><div id="sellerChart" style="display:flex;align-items:flex-end;gap:6px;height:90px;padding:8px;border-radius:14px;background:rgba(0,0,0,0.22);"></div></div>
@@ -218,7 +233,7 @@
 
 <!-- Super Admin Modal -->
 <div id="adminModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('adminModal')">
-    <div class="modal" style="max-width:740px;">
+    <div class="modal liquid-glass-surface" style="max-width:740px;">
         <div class="modal-header"><h3>🛡️ Super Admin Center</h3><button class="btn btn-sm" onclick="closeModal('adminModal')">✕</button></div>
         <div style="margin-bottom:12px;"><strong>Verifikasi KYC Penjual</strong><div id="adminKycList" style="font-size:0.82rem;margin-top:4px;"></div></div>
         <div style="margin-bottom:12px;"><strong>Pusat Resolusi Sengketa (Dispute Escrow)</strong><div id="adminDisputeList" style="font-size:0.82rem;margin-top:4px;"></div></div>

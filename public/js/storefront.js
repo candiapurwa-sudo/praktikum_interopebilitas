@@ -125,25 +125,26 @@ window.renderProducts = function () {
         const hasDisc = p.discount_percent > 0 && p.original_price > p.price;
 
         return `
-        <article class="card" onclick="openDetailModal(${p.id})">
+        <article class="card liquid-glass-surface" onclick="openDetailModal(${p.id})">
             <div class="card-img-wrap">
                 <img class="card-img" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
+                ${canBuy ? `<button class="btn btn-primary btn-sm quick-add-btn" onclick="event.stopPropagation(); addToCart(${p.id})">+ Keranjang</button>` : ''}
             </div>
             <div class="card-top">
                 <span class="badge ${isAlat ? 'badge-alat' : 'badge-hasil'}">${isAlat ? 'Alat Tani' : 'Hasil Panen'}</span>
                 <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                    ${p.is_flash_sale ? `<span class="badge btn-accent">⚡ FLASH</span>` : ''}
-                    ${hasDisc ? `<span class="badge btn-danger">-${p.discount_percent}%</span>` : ''}
+                    ${p.is_flash_sale ? `<span class="badge badge-amber">⚡ FLASH</span>` : ''}
+                    ${hasDisc ? `<span class="badge btn-danger tabular">-${p.discount_percent}%</span>` : ''}
                     ${p.shipping_type === 'kargo_truk' ? `<span class="badge badge-cond">🚛 Kargo</span>` : `<span class="badge badge-cond">⚡ Instan</span>`}
                 </div>
             </div>
             <h3>${escapeHtml(p.name)}</h3>
             <p class="desc">${escapeHtml(p.description || '-')}</p>
-            <div class="price">
+            <div class="price tabular">
                 ${rupiah(p.price)} <small style="font-weight:400;color:var(--muted);">/ ${escapeHtml(p.unit)}</small>
                 ${hasDisc ? `<div style="font-size:0.74rem; color:rgba(255,255,255,0.55); text-decoration:line-through; font-weight:500;">${rupiah(p.original_price)}</div>` : ''}
             </div>
-            <div class="meta">
+            <div class="meta tabular">
                 <span>Stok: <strong>${p.stock}</strong> • Terjual ${p.sold_count || 0}</span>
                 <span>📍 ${escapeHtml(p.province || p.location || 'Indonesia')}</span>
             </div>
@@ -151,10 +152,10 @@ window.renderProducts = function () {
                 <span style="cursor:pointer;" onclick="event.stopPropagation(); filterBySeller(${p.seller?.id}, '${escapeHtml(p.seller?.store_name || p.seller?.name || '')}')">
                     🏪 ${escapeHtml(p.seller?.store_name || p.seller?.name || '-')} ${p.seller?.store_verified ? '<span class="badge badge-verified">✓ Official</span>' : ''}
                 </span>
-                <span>${p.reviews_count ? `⭐ ${p.average_rating} (${p.reviews_count})` : '⭐ Baru'}</span>
+                <span class="tabular">${p.reviews_count ? `⭐ ${p.average_rating} (${p.reviews_count})` : '⭐ Baru'}</span>
             </div>
             <div class="card-actions" onclick="event.stopPropagation()">
-                ${canBuy ? `<button class="btn btn-accent btn-sm" onclick="addToCart(${p.id})">+ Keranjang</button>` : ''}
+                ${canBuy ? `<button class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">+ Keranjang</button>` : ''}
                 ${TaniState.token ? `<button class="btn btn-sm" onclick="toggleWishlist(${p.id})">${isWish ? '❤️' : '🤍'}</button>` : ''}
                 ${canEdit ? `<button class="btn btn-sm" onclick="openProductModal(${p.id})">Edit</button>` : ''}
                 ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Hapus</button>` : ''}

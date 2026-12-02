@@ -69,8 +69,8 @@ window.renderOrdersTable = function () {
                     </div>
                 </td>
                 <td>${escapeHtml(o.buyer?.name || '-')}</td>
-                <td><strong>${rupiah(o.total_price)}</strong></td>
-                <td>${buildOrderTracker(o.status)}${resiInfo}${disputeInfo}</td>
+                <td class="num"><strong>${rupiah(o.total_price)}</strong></td>
+                <td class="center">${buildOrderTracker(o.status)}${resiInfo}${disputeInfo}</td>
                 <td style="display:flex;gap:4px;flex-wrap:wrap;">${actions.length ? actions.join('') : '-'}</td>
             </tr>`;
         }).join('')
