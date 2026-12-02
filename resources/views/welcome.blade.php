@@ -1086,9 +1086,18 @@ function renderProducts() {
     }
 }
 
-function openDetailModal(id) {
-    const p = state.products.find(x => x.id === id);
-    if (!p) return;
+async function openDetailModal(id) {
+    let p = state.products.find(x => x.id === id);
+    if (!p && state.token) {
+        try {
+            const res = await api(`/api/products/${id}`);
+            p = res.data;
+        } catch (_) {}
+    }
+    if (!p) {
+        showAlert('Detail produk sudah tidak tersedia.', 'error');
+        return;
+    }
     const isAlat = p.category === 'alat_pertanian';
     const canManage = state.user && (state.user.role === 'admin' || state.user.id === p.user_id);
     const canEdit = canManage && state.abilities.includes('products:update');
@@ -1384,9 +1393,9 @@ function renderCartModal() {
             <input type="checkbox" style="width:auto; cursor:pointer;"
                 ${state.selectedCartIds.has(item.id) ? 'checked' : ''}
                 onchange="toggleCartItem(${item.id}, this.checked)">
-            <img src="${escapeHtml(item.product?.image || defaultProdImg)}" alt="">
+            <img src="${escapeHtml(item.product?.image || defaultProdImg)}" alt="" style="cursor:pointer;" onclick="closeModal('cartModal'); openDetailModal(${item.product_id})" title="Lihat detail produk">
             <div style="flex:1;">
-                <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(item.product?.name || '-')}</div>
+                <div style="font-weight:600; font-size:0.9rem; cursor:pointer; text-decoration:underline dotted rgba(255,255,255,0.45);" onclick="closeModal('cartModal'); openDetailModal(${item.product_id})" title="Lihat detail produk">${escapeHtml(item.product?.name || '-')}</div>
                 <div style="font-size:0.8rem; color:var(--muted);">${rupiah(item.product?.price || 0)} × ${item.quantity} = <strong>${rupiah(item.subtotal)}</strong></div>
                 ${item.is_stock_insufficient ? `<div style="font-size:0.74rem; color:#fca5a5;">⚠ Stok tersisa ${item.available_stock}</div>` : ''}
             </div>
@@ -1428,7 +1437,7 @@ function goToPayment() {
     const total = items.reduce((s, i) => s + i.subtotal, 0);
 
     document.getElementById('paymentSummary').innerHTML =
-        items.map(i => `<div>• ${escapeHtml(i.product?.name || '-')} (${i.quantity}×) — <strong>${rupiah(i.subtotal)}</strong></div>`).join('') +
+        items.map(i => `<div>• <span style="cursor:pointer; text-decoration:underline dotted rgba(255,255,255,0.5);" onclick="closeModal('paymentModal'); openDetailModal(${i.product_id})">${escapeHtml(i.product?.name || '-')}</span> (${i.quantity}×) — <strong>${rupiah(i.subtotal)}</strong></div>`).join('') +
         `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.2); color:#fde68a; font-weight:800;">Total Tagihan: ${rupiah(total)}</div>`;
 
     document.getElementById('qrisAmount').textContent = `Total Scan: ${rupiah(total)}`;
@@ -1507,11 +1516,19 @@ async function loadOrders() {
                 }
                 const resiInfo = o.tracking_number ? `<br><small style="color:var(--muted);">${escapeHtml(o.courier || '')} • ${escapeHtml(o.tracking_number)}</small>` : '';
                 const dateStr = o.created_at ? new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                const prodImg = o.product?.image || defaultProdImg;
+                const prodName = o.product_name || o.product?.name || '-';
+                const clickAttr = o.product_id ? `onclick="closeModal('ordersModal'); openDetailModal(${o.product_id})"` : '';
                 return `
                 <tr>
                     <td>#${o.id}</td>
                     <td style="font-size:0.78rem;color:var(--muted);">${escapeHtml(dateStr)}</td>
-                    <td>${escapeHtml(o.product_name || o.product?.name || '-')}</td>
+                    <td>
+                        <div style="display:flex; align-items:center; gap:8px; cursor:${o.product_id ? 'pointer' : 'default'};" ${clickAttr} title="Lihat detail produk">
+                            <img src="${escapeHtml(prodImg)}" alt="" style="width:36px; height:30px; border-radius:8px; object-fit:cover; flex-shrink:0;">
+                            <span style="text-decoration:${o.product_id ? 'underline dotted rgba(255,255,255,0.45)' : 'none'};">${escapeHtml(prodName)}</span>
+                        </div>
+                    </td>
                     <td>${escapeHtml(o.buyer?.name || '-')}</td>
                     <td>${o.quantity} ${escapeHtml(o.product?.unit || '')}</td>
                     <td>${rupiah(o.total_price)}</td>
