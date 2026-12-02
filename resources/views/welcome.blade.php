@@ -42,23 +42,35 @@
         }
         .liquid-shell {
             position: relative;
+            isolation: isolate;
             max-width: 1200px;
             margin: 0 auto;
             padding: 24px 28px 32px;
             border-radius: 44px;
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.05));
-            backdrop-filter: url(#liquid-refract) blur(2px) saturate(145%);
-            -webkit-backdrop-filter: blur(2px) saturate(145%);
-            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            border: 1px solid rgba(255, 255, 255, 0.32);
             box-shadow:
-                0 24px 60px rgba(0, 0, 0, 0.38),
-                -2px 0 14px rgba(0, 225, 255, 0.14),
-                2px 0 14px rgba(255, 90, 190, 0.14),
-                inset 0 1px 2px rgba(255, 255, 255, 0.55),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.14);
+                0 24px 60px rgba(0, 0, 0, 0.40),
+                inset 2px 2px 0px -2px rgba(255, 255, 255, 0.75),
+                inset -2px -2px 0px -2px rgba(255, 255, 255, 0.35),
+                inset 0 0 22px rgba(255, 255, 255, 0.10);
             overflow: hidden;
             animation: shellSlideUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
             transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .liquid-shell::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            filter: url(#container-glass);
+            -webkit-filter: url(#container-glass);
+            pointer-events: none;
         }
         .liquid-shell::after,
         .filter-dock::after,
@@ -117,20 +129,25 @@
             flex-wrap: wrap;
         }
 
-        /* Liquid Glass Buttons & Pills */
+        /* Liquid Glass Buttons & Pills (Video Art Style) */
         .btn {
-            border: 1px solid var(--glass-border);
-            background: rgba(255, 255, 255, 0.14);
-            backdrop-filter: blur(2px);
-            -webkit-backdrop-filter: blur(2px);
+            position: relative;
+            isolation: isolate;
+            border: 1px solid rgba(255, 255, 255, 0.36);
+            background: rgb(255 255 255 / 16%);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
             color: #fff;
             padding: 8px 14px;
             border-radius: 999px;
             cursor: pointer;
             font-size: 0.84rem;
             font-weight: 600;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 4px 12px rgba(0, 0, 0, 0.14);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            box-shadow:
+                inset 2px 2px 0px -2px rgba(255, 255, 255, 0.72),
+                inset -2px -2px 0px -2px rgba(255, 255, 255, 0.32),
+                0 6px 16px rgba(0, 0, 0, 0.18);
             transition: transform 0.15s ease, background 0.2s ease;
             display: inline-flex;
             align-items: center;
@@ -292,10 +309,11 @@
         }
         .card {
             position: relative;
-            background: linear-gradient(145deg, rgba(12, 16, 14, 0.48), rgba(6, 9, 8, 0.32));
-            backdrop-filter: url(#liquid-refract) blur(2px) saturate(155%) contrast(105%);
-            -webkit-backdrop-filter: blur(2px) saturate(155%) contrast(105%);
-            border: 1px solid rgba(255, 255, 255, 0.24);
+            isolation: isolate;
+            background: linear-gradient(145deg, rgba(10, 14, 12, 0.44), rgba(6, 9, 8, 0.28));
+            backdrop-filter: blur(0px) saturate(165%) contrast(106%);
+            -webkit-backdrop-filter: blur(0px) saturate(165%) contrast(106%);
+            border: 1px solid rgba(255, 255, 255, 0.26);
             border-radius: 30px;
             padding: 16px;
             display: flex;
@@ -303,11 +321,9 @@
             gap: 9px;
             cursor: pointer;
             box-shadow:
-                0 14px 34px rgba(0, 0, 0, 0.38),
-                -2px 0 10px rgba(0, 225, 255, 0.13),
-                2px 0 10px rgba(255, 95, 185, 0.13),
-                inset 0 1px 1px rgba(255, 255, 255, 0.42),
-                inset 0 -1px 2px rgba(255, 255, 255, 0.08),
+                0 16px 36px rgba(0, 0, 0, 0.40),
+                inset 2px 2px 0px -2px rgba(255, 255, 255, 0.70),
+                inset -2px -2px 0px -2px rgba(255, 255, 255, 0.28),
                 inset 0 0 18px rgba(255, 255, 255, 0.06);
             animation: cardSlideIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
             transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
@@ -316,9 +332,14 @@
             content: '';
             position: absolute;
             inset: 0;
+            z-index: -1;
             border-radius: inherit;
             pointer-events: none;
-            background: linear-gradient(125deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.05) 100%);
+            backdrop-filter: blur(0px);
+            -webkit-backdrop-filter: blur(0px);
+            filter: url(#container-glass);
+            -webkit-filter: url(#container-glass);
+            background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0.06) 100%);
         }
         .card:hover {
             transform: translateY(-4px);
@@ -519,9 +540,10 @@
 <div class="bg-3d" id="bg3d" aria-hidden="true"></div>
 <svg width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
     <defs>
-        <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
-            <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="7" result="noise"/>
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+        <filter id="container-glass" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.008 0.008" numOctaves="2" seed="92" result="noise"/>
+            <feGaussianBlur in="noise" stdDeviation="2" result="blurred"/>
+            <feDisplacementMap in="SourceGraphic" in2="blurred" scale="24" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
     </defs>
 </svg>
