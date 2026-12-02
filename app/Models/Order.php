@@ -23,9 +23,15 @@ class Order extends Model
         'product_id',
         'product_name',
         'unit_price',
+        'variant_selected',
         'quantity',
         'total_price',
+        'shipping_cost',
+        'insurance_cost',
+        'voucher_code',
+        'discount_amount',
         'status',
+        'escrow_status',
         'shipping_address',
         'recipient_phone',
         'payment_method',
@@ -59,6 +65,11 @@ class Order extends Model
     public function review()
     {
         return $this->hasOne(Review::class);
+    }
+
+    public function dispute()
+    {
+        return $this->hasOne(Dispute::class);
     }
 
     public function buyer(): BelongsTo

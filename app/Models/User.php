@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['name', 'email', 'password', 'role', 'phone', 'address', 'avatar'])]
+#[Fillable(['name', 'email', 'password', 'role', 'phone', 'address', 'avatar', 'kyc_status', 'kyc_document', 'store_name', 'store_verified', 'paylater_limit', 'otp_code'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -28,7 +28,14 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'store_verified' => 'boolean',
+            'paylater_limit' => 'integer',
         ];
+    }
+
+    public function addresses()
+    {
+        return $this->hasMany(UserAddress::class);
     }
 
     public function products()

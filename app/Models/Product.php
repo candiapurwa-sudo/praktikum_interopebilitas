@@ -31,6 +31,16 @@ class Product extends Model
         'unit',
         'condition',
         'location',
+        'province',
+        'shipping_type',
+        'weight_kg',
+        'variants',
+        'wholesale_tiers',
+        'media_gallery',
+        'video_url',
+        'is_flash_sale',
+        'flash_sale_end',
+        'moderation_status',
         'image',
     ];
 
@@ -40,7 +50,31 @@ class Product extends Model
             'price' => 'integer',
             'original_price' => 'integer',
             'stock' => 'integer',
+            'weight_kg' => 'integer',
+            'variants' => 'array',
+            'wholesale_tiers' => 'array',
+            'media_gallery' => 'array',
+            'is_flash_sale' => 'boolean',
+            'flash_sale_end' => 'datetime',
         ];
+    }
+
+    public function effectiveUnitPrice(int $quantity): int
+    {
+        $unitPrice = $this->price;
+        if (! is_array($this->wholesale_tiers)) {
+            return $unitPrice;
+        }
+
+        foreach ($this->wholesale_tiers as $tier) {
+            $minQty = (int) ($tier['min_qty'] ?? 0);
+            $tierPrice = (int) ($tier['price'] ?? 0);
+            if ($minQty > 0 && $quantity >= $minQty && $tierPrice > 0 && $tierPrice < $unitPrice) {
+                $unitPrice = $tierPrice;
+            }
+        }
+
+        return $unitPrice;
     }
 
     public function seller(): BelongsTo
