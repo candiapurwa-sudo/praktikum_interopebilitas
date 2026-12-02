@@ -1,0 +1,334 @@
+window.moveFilterSlider = function (activeBtn) {
+    const slider = document.getElementById('filterSlider');
+    if (!activeBtn || !slider) return;
+    slider.style.width = `${activeBtn.offsetWidth}px`;
+    slider.style.transform = `translateX(${activeBtn.offsetLeft - 5}px)`;
+};
+
+window.setCategory = function (btn, cat) {
+    TaniState.category = cat;
+    TaniState.subcategory = '';
+    TaniState.flashSaleOnly = false;
+    document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    moveFilterSlider(btn);
+    document.getElementById('filterSubcategory').value = '';
+    loadProducts();
+};
+
+window.selectMegaCategory = function (cat, sub) {
+    TaniState.category = cat;
+    TaniState.subcategory = sub;
+    TaniState.flashSaleOnly = false;
+    document.getElementById('filterSubcategory').value = sub;
+    const tab = document.querySelector(`.filter-tab[data-cat="${cat}"]`);
+    if (tab) {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        moveFilterSlider(tab);
+    }
+    loadProducts();
+};
+
+window.toggleFlashSale = function () {
+    TaniState.flashSaleOnly = !TaniState.flashSaleOnly;
+    loadProducts();
+};
+
+window.resetDetailFilters = function () {
+    TaniState.subcategory = '';
+    TaniState.flashSaleOnly = false;
+    ['filterSubcategory', 'filterProvince', 'filterCondition', 'filterShipping', 'filterMinPrice', 'filterMaxPrice', 'filterRating', 'searchInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+    document.getElementById('filterSort').value = 'latest';
+    document.getElementById('filterInStock').checked = false;
+    loadProducts();
+};
+
+let suggestTimer;
+window.handleSearchInput = function (val) {
+    clearTimeout(suggestTimer);
+    suggestTimer = setTimeout(async () => {
+        const box = document.getElementById('autocompleteBox');
+        if (!box) return;
+        try {
+            const res = await api(`/api/catalog/suggest?q=${encodeURIComponent(val)}`);
+            const list = [...new Set([...(res.suggestions || []), ...(val ? [] : (res.popular || []))])];
+            box.innerHTML = list.map(s => `<div class="autocomplete-item" onclick="pickSuggestion('${escapeHtml(s)}')">🔍 ${escapeHtml(s)}</div>`).join('');
+            box.classList.toggle('open', list.length > 0 && document.activeElement === document.getElementById('searchInput'));
+        } catch (_) {}
+    }, 180);
+};
+
+window.pickSuggestion = function (text) {
+    document.getElementById('searchInput').value = text;
+    document.getElementById('autocompleteBox').classList.remove('open');
+    loadProducts();
+};
+
+window.loadProducts = async function () {
+    const params = new URLSearchParams();
+    if (TaniState.category) params.set('category', TaniState.category);
+    const sub = document.getElementById('filterSubcategory')?.value || TaniState.subcategory;
+    const prov = document.getElementById('filterProvince')?.value;
+    const cond = document.getElementById('filterCondition')?.value;
+    const ship = document.getElementById('filterShipping')?.value;
+    const minP = document.getElementById('filterMinPrice')?.value;
+    const maxP = document.getElementById('filterMaxPrice')?.value;
+    const minR = document.getElementById('filterRating')?.value;
+    const sort = document.getElementById('filterSort')?.value;
+    const inStock = document.getElementById('filterInStock')?.checked;
+    const search = document.getElementById('searchInput')?.value.trim();
+
+    if (sub) params.set('subcategory', sub);
+    if (prov) params.set('province', prov);
+    if (cond) params.set('condition', cond);
+    if (ship) params.set('shipping_type', ship);
+    if (minP) params.set('min_price', minP);
+    if (maxP) params.set('max_price', maxP);
+    if (minR) params.set('min_rating', minR);
+    if (sort) params.set('sort', sort);
+    if (inStock) params.set('in_stock', '1');
+    if (TaniState.flashSaleOnly) params.set('flash_sale', '1');
+    if (search) params.set('search', search);
+    if (TaniState.sellerFilter) params.set('seller_id', TaniState.sellerFilter.id);
+
+    const endpoint = TaniState.token && TaniState.abilities.includes('products:read')
+        ? `/api/products?${params}`
+        : `/api/catalog?${params}`;
+
+    try {
+        const res = await api(endpoint);
+        TaniState.products = res.data || [];
+        renderProducts();
+    } catch (e) {
+        showAlert(e.message, 'error');
+    }
+};
+
+window.renderProducts = function () {
+    const grid = document.getElementById('productGrid');
+    if (!TaniState.products.length) {
+        grid.innerHTML = '<div class="card"><p class="desc">Tidak ada produk yang cocok dengan filter ini.</p></div>';
+        return;
+    }
+
+    grid.innerHTML = TaniState.products.map(p => {
+        const isAlat = p.category === 'alat_pertanian';
+        const canManage = TaniState.user && (TaniState.user.role === 'admin' || TaniState.user.id === p.user_id);
+        const canEdit = canManage && TaniState.abilities.includes('products:update');
+        const canDelete = canManage && TaniState.abilities.includes('products:delete');
+        const canBuy = Boolean(TaniState.token) && p.stock > 0;
+        const isWish = TaniState.wishlistIds.has(p.id);
+        const hasDisc = p.discount_percent > 0 && p.original_price > p.price;
+
+        return `
+        <article class="card" onclick="openDetailModal(${p.id})">
+            <div class="card-img-wrap">
+                <img class="card-img" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
+            </div>
+            <div class="card-top">
+                <span class="badge ${isAlat ? 'badge-alat' : 'badge-hasil'}">${isAlat ? 'Alat Tani' : 'Hasil Panen'}</span>
+                <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                    ${p.is_flash_sale ? `<span class="badge btn-accent">⚡ FLASH</span>` : ''}
+                    ${hasDisc ? `<span class="badge btn-danger">-${p.discount_percent}%</span>` : ''}
+                    ${p.shipping_type === 'kargo_truk' ? `<span class="badge badge-cond">🚛 Kargo</span>` : `<span class="badge badge-cond">⚡ Instan</span>`}
+                </div>
+            </div>
+            <h3>${escapeHtml(p.name)}</h3>
+            <p class="desc">${escapeHtml(p.description || '-')}</p>
+            <div class="price">
+                ${rupiah(p.price)} <small style="font-weight:400;color:var(--muted);">/ ${escapeHtml(p.unit)}</small>
+                ${hasDisc ? `<div style="font-size:0.74rem; color:rgba(255,255,255,0.55); text-decoration:line-through; font-weight:500;">${rupiah(p.original_price)}</div>` : ''}
+            </div>
+            <div class="meta">
+                <span>Stok: <strong>${p.stock}</strong> • Terjual ${p.sold_count || 0}</span>
+                <span>📍 ${escapeHtml(p.province || p.location || 'Indonesia')}</span>
+            </div>
+            <div class="meta">
+                <span style="cursor:pointer;" onclick="event.stopPropagation(); filterBySeller(${p.seller?.id}, '${escapeHtml(p.seller?.store_name || p.seller?.name || '')}')">
+                    🏪 ${escapeHtml(p.seller?.store_name || p.seller?.name || '-')} ${p.seller?.store_verified ? '<span class="badge badge-verified">✓ Official</span>' : ''}
+                </span>
+                <span>${p.reviews_count ? `⭐ ${p.average_rating} (${p.reviews_count})` : '⭐ Baru'}</span>
+            </div>
+            <div class="card-actions" onclick="event.stopPropagation()">
+                ${canBuy ? `<button class="btn btn-accent btn-sm" onclick="addToCart(${p.id})">+ Keranjang</button>` : ''}
+                ${TaniState.token ? `<button class="btn btn-sm" onclick="toggleWishlist(${p.id})">${isWish ? '❤️' : '🤍'}</button>` : ''}
+                ${canEdit ? `<button class="btn btn-sm" onclick="openProductModal(${p.id})">Edit</button>` : ''}
+                ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Hapus</button>` : ''}
+            </div>
+        </article>`;
+    }).join('');
+};
+
+window.openDetailModal = async function (id) {
+    let p = TaniState.products.find(x => x.id === id);
+    if (!p && TaniState.token) {
+        try { p = (await api(`/api/products/${id}`)).data; } catch (_) {}
+    }
+    if (!p) return showAlert('Detail produk tidak ditemukan.', 'error');
+
+    const variants = Array.isArray(p.variants) && p.variants.length ? p.variants : [];
+    const tiers = Array.isArray(p.wholesale_tiers) && p.wholesale_tiers.length ? p.wholesale_tiers : [];
+    const canBuy = Boolean(TaniState.token) && p.stock > 0;
+
+    document.getElementById('detailTitle').textContent = p.name;
+    document.getElementById('detailBody').innerHTML = `
+        <div class="pdp-zoom-wrap" style="height:200px;">
+            <img class="card-img" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
+        </div>
+        <div class="card-top">
+            <span class="badge ${p.category === 'alat_pertanian' ? 'badge-alat' : 'badge-hasil'}">${p.category === 'alat_pertanian' ? 'Alat Pertanian' : 'Hasil Pertanian'}</span>
+            <span>${p.seller?.store_verified ? '<span class="badge badge-verified">✓ Toko Terverifikasi</span>' : ''}</span>
+            <span class="badge badge-cond">${p.shipping_type === 'kargo_truk' ? '🚛 Kargo Truk (' + p.weight_kg + ' kg)' : '⚡ Reguler / Instan'}</span>
+        </div>
+        <div class="price">${rupiah(p.price)} <small style="font-weight:400;color:var(--muted);">/ ${escapeHtml(p.unit)}</small></div>
+        ${variants.length ? `<div class="form-group"><label>Pilih Varian</label><select id="pdpVariant">${variants.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</select></div>` : ''}
+        ${tiers.length ? `
+            <div style="padding:8px 10px; border-radius:14px; background:rgba(34,197,94,0.14); border:1px solid rgba(134,239,172,0.35); font-size:0.8rem;">
+                <strong>🏷️ Harga Grosir Bertingkat:</strong>
+                ${tiers.map(t => `<div>• Beli ≥ ${t.min_qty} ${escapeHtml(p.unit)} → <strong>${rupiah(t.price)}</strong> / ${escapeHtml(p.unit)}</div>`).join('')}
+            </div>` : ''}
+        <p style="color:var(--muted); font-size:0.86rem;">${escapeHtml(p.description || '-')}</p>
+        <div class="meta"><span>Stok: <strong>${p.stock}</strong> • Terjual ${p.sold_count || 0}</span><span>📍 ${escapeHtml(p.location || '-')} (${escapeHtml(p.province || '-')})</span></div>
+        <div class="card-actions">
+            ${canBuy ? `<button class="btn btn-accent" onclick="addToCart(${p.id}); closeModal('detailModal')">+ Keranjang</button>` : ''}
+            ${canBuy ? `<button class="btn btn-primary" onclick="buyNow(${p.id})">⚡ Beli Langsung</button>` : ''}
+            ${TaniState.token && p.user_id !== TaniState.user?.id ? `<button class="btn" onclick="openRfqModal(${p.id}, ${p.user_id}, '${escapeHtml(p.name)}')">💬 Nego / RFQ</button>` : ''}
+            <button class="btn" onclick="navigator.clipboard?.writeText(location.href); showAlert('Link produk disalin!')">🔗 Bagikan</button>
+        </div>
+        <div id="detailReviews" style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.16); font-size:0.82rem;">Memuat ulasan...</div>
+        <div id="detailQuestions" style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.16); font-size:0.82rem;">Memuat diskusi...</div>
+    `;
+    document.getElementById('detailModal').classList.add('open');
+
+    try {
+        const [rev, qRes] = await Promise.all([api(`/api/products/${p.id}/reviews`), api(`/api/products/${p.id}/questions`)]);
+        const list = rev.data || [];
+        document.getElementById('detailReviews').innerHTML = list.length
+            ? `<div style="font-weight:700;margin-bottom:4px;">⭐ ${rev.average_rating}/5 (${rev.reviews_count} ulasan)</div>` + list.map(r => `<div style="padding:4px 0;"><strong>${escapeHtml(r.user?.name || '-')}</strong> ${'⭐'.repeat(r.rating)}<div style="color:var(--muted);">${escapeHtml(r.comment || '')}</div></div>`).join('')
+            : '<span style="color:var(--muted);">Belum ada ulasan.</span>';
+
+        const qList = qRes.data || [];
+        document.getElementById('detailQuestions').innerHTML =
+            `<div style="font-weight:700;margin-bottom:4px;">💬 Diskusi Produk (${qList.length})</div>` +
+            qList.map(q => `<div style="padding:4px 0;"><strong>${escapeHtml(q.user?.name || '-')}:</strong> ${escapeHtml(q.message)}</div>`).join('') +
+            (TaniState.token ? `<form onsubmit="submitQuestion(event, ${p.id})" style="display:flex;gap:6px;margin-top:6px;"><input id="qInput" type="text" required placeholder="Tanya penjual..."><button class="btn btn-sm btn-primary">Kirim</button></form>` : '');
+    } catch (_) {}
+};
+
+window.buyNow = async function (productId) {
+    await addToCart(productId);
+    closeModal('detailModal');
+    openCartModal();
+};
+
+window.submitQuestion = async function (e, productId) {
+    e.preventDefault();
+    const input = document.getElementById('qInput');
+    if (!input?.value.trim()) return;
+    try {
+        await api(`/api/products/${productId}/questions`, { method: 'POST', body: JSON.stringify({ message: input.value.trim() }) });
+        openDetailModal(productId);
+        showAlert('Pesan diskusi terkirim!');
+    } catch (err) { showAlert(err.message, 'error'); }
+};
+
+window.loadWishlist = async function () {
+    if (!TaniState.token) return;
+    try {
+        const res = await api('/api/wishlist');
+        TaniState.wishlistItems = res.data || [];
+        TaniState.wishlistIds = new Set(res.product_ids || []);
+        document.getElementById('wishCount').textContent = TaniState.wishlistIds.size;
+        renderProducts();
+    } catch (_) {}
+};
+
+window.toggleWishlist = async function (productId) {
+    try {
+        const res = await api('/api/wishlist/toggle', { method: 'POST', body: JSON.stringify({ product_id: productId }) });
+        await loadWishlist();
+        showAlert(res.message);
+    } catch (err) { showAlert(err.message, 'error'); }
+};
+
+window.openWishlistModal = function () {
+    const list = document.getElementById('wishlistList');
+    const items = TaniState.wishlistItems || [];
+    list.innerHTML = items.length
+        ? items.map(w => `<div class="cart-item-row"><img src="${escapeHtml(w.product?.image || defaultProdImg)}" alt=""><div style="flex:1;"><div style="font-weight:600;">${escapeHtml(w.product?.name || '-')}</div><div style="color:var(--gold);font-size:0.82rem;">${rupiah(w.product?.price || 0)}</div></div><button class="btn btn-accent btn-sm" onclick="addToCart(${w.product_id})">+ Keranjang</button><button class="btn btn-danger btn-sm" onclick="toggleWishlist(${w.product_id}).then(openWishlistModal)">✕</button></div>`).join('')
+        : '<p style="color:var(--muted);">Belum ada produk favorit.</p>';
+    document.getElementById('wishlistModal').classList.add('open');
+};
+
+window.filterBySeller = function (sellerId, sellerName) {
+    if (!sellerId) return;
+    TaniState.sellerFilter = { id: sellerId, name: sellerName };
+    document.getElementById('storeBanner').style.display = 'flex';
+    document.getElementById('storeBannerText').textContent = `🏪 Etalase Toko: ${sellerName}`;
+    loadProducts();
+};
+
+window.clearSellerFilter = function () {
+    TaniState.sellerFilter = null;
+    document.getElementById('storeBanner').style.display = 'none';
+    loadProducts();
+};
+
+window.openProductModal = function (id = null) {
+    const p = id ? TaniState.products.find(x => x.id === id) : null;
+    document.getElementById('productModalTitle').textContent = p ? 'Edit Produk' : 'Tambah Produk';
+    document.getElementById('prodId').value = p ? p.id : '';
+    document.getElementById('prodName').value = p ? p.name : '';
+    document.getElementById('prodCategory').value = p ? p.category : 'alat_pertanian';
+    document.getElementById('prodSubcategory').value = p?.subcategory || 'alat_berat';
+    document.getElementById('prodCondition').value = p?.condition || 'baru';
+    document.getElementById('prodPrice').value = p ? p.price : '';
+    document.getElementById('prodOriginalPrice').value = p?.original_price || '';
+    document.getElementById('prodStock').value = p ? p.stock : '';
+    document.getElementById('prodUnit').value = p ? p.unit : 'unit';
+    document.getElementById('prodLocation').value = p?.location || '';
+    document.getElementById('prodImageUrl').value = p?.image || '';
+    document.getElementById('prodImageFile').value = '';
+    document.getElementById('prodDesc').value = p?.description || '';
+    document.getElementById('productModal').classList.add('open');
+};
+
+window.submitProduct = async function (e) {
+    e.preventDefault();
+    const id = document.getElementById('prodId').value;
+    const fd = new FormData();
+    fd.append('name', document.getElementById('prodName').value);
+    fd.append('category', document.getElementById('prodCategory').value);
+    fd.append('subcategory', document.getElementById('prodSubcategory').value);
+    fd.append('condition', document.getElementById('prodCondition').value);
+    fd.append('price', document.getElementById('prodPrice').value);
+    const origP = document.getElementById('prodOriginalPrice').value;
+    if (origP) fd.append('original_price', origP);
+    fd.append('stock', document.getElementById('prodStock').value);
+    fd.append('unit', document.getElementById('prodUnit').value);
+    fd.append('location', document.getElementById('prodLocation').value);
+    fd.append('description', document.getElementById('prodDesc').value);
+    const imgUrl = document.getElementById('prodImageUrl').value.trim();
+    if (imgUrl) fd.append('image', imgUrl);
+    const imgFile = document.getElementById('prodImageFile').files[0];
+    if (imgFile) fd.append('image_file', imgFile);
+    try {
+        await api(id ? `/api/products/${id}` : '/api/products', { method: 'POST', body: fd });
+        closeModal('productModal');
+        loadProducts();
+        showAlert(id ? 'Produk diperbarui.' : 'Produk ditambahkan.');
+    } catch (err) { showAlert(err.message, 'error'); }
+};
+
+window.deleteProduct = async function (id) {
+    if (!confirm('Hapus produk ini?')) return;
+    try {
+        await api(`/api/products/${id}`, { method: 'DELETE' });
+        loadProducts();
+        showAlert('Produk dihapus.');
+    } catch (err) { showAlert(err.message, 'error'); }
+};
