@@ -110,11 +110,17 @@ class CartController extends Controller
         $data = $request->validated();
 
         $orders = DB::transaction(function () use ($user, $data) {
-            $cartItems = CartItem::where('user_id', $user->id)->get();
+            $query = CartItem::where('user_id', $user->id);
+
+            if (! empty($data['cart_item_ids'])) {
+                $query->whereIn('id', $data['cart_item_ids']);
+            }
+
+            $cartItems = $query->get();
 
             if ($cartItems->isEmpty()) {
                 throw ValidationException::withMessages([
-                    'cart' => ['Keranjang masih kosong.'],
+                    'cart' => ['Pilih minimal satu barang di keranjang untuk di-checkout.'],
                 ]);
             }
 
@@ -144,7 +150,9 @@ class CartController extends Controller
                 ])->load(['product:id,name,category,price,unit,image', 'buyer:id,name']);
             }
 
-            CartItem::where('user_id', $user->id)->delete();
+            CartItem::where('user_id', $user->id)
+                ->whereIn('id', $cartItems->pluck('id'))
+                ->delete();
 
             return $createdOrders;
         });

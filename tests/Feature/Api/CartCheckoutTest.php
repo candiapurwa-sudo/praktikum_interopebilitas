@@ -66,3 +66,41 @@ it('menolak checkout jika keranjang kosong', function () {
     ])->assertStatus(422)
         ->assertJsonValidationErrors(['cart']);
 });
+
+it('hanya meng-checkout barang yang dipilih lewat checkbox dan menyisakan barang lain di keranjang', function () {
+    $seller = User::factory()->create(['role' => 'petani']);
+    $buyer = User::factory()->create(['role' => 'pembeli']);
+
+    $p1 = Product::create([
+        'user_id' => $seller->id,
+        'name' => 'Beras Organik',
+        'category' => 'hasil_pertanian',
+        'price' => 18000,
+        'stock' => 10,
+        'unit' => 'kg',
+    ]);
+    $p2 = Product::create([
+        'user_id' => $seller->id,
+        'name' => 'Cangkul Baja',
+        'category' => 'alat_pertanian',
+        'price' => 90000,
+        'stock' => 5,
+        'unit' => 'unit',
+    ]);
+
+    Sanctum::actingAs($buyer, ['orders:create']);
+    $item1 = $this->postJson('/api/cart', ['product_id' => $p1->id, 'quantity' => 2])->json('data.id');
+    $this->postJson('/api/cart', ['product_id' => $p2->id, 'quantity' => 1])->assertCreated();
+
+    $this->postJson('/api/cart/checkout', [
+        'cart_item_ids' => [$item1],
+        'shipping_address' => 'Jl. Kenanga No. 12, Garut',
+        'payment_method' => 'cod',
+    ])->assertCreated()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.total_price', 36000);
+
+    expect($p1->fresh()->stock)->toBe(8);
+    expect($p2->fresh()->stock)->toBe(5);
+    expect($this->getJson('/api/cart')->json('total_items'))->toBe(1);
+});

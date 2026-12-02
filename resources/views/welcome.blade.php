@@ -796,6 +796,7 @@ const state = {
     authMode: 'login',
     products: [],
     cart: { data: [], total_items: 0, grand_total: 0 },
+    selectedCartIds: new Set(),
 };
 
 const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -1194,7 +1195,16 @@ async function loadCart() {
     if (!state.token) return;
     try {
         const res = await api('/api/cart');
+        const oldIds = new Set((state.cart.data || []).map(i => i.id));
         state.cart = res;
+        // Pertahankan pilihan checkbox; item baru otomatis tercentang
+        const nextSelected = new Set();
+        (res.data || []).forEach(i => {
+            if (state.selectedCartIds.has(i.id) || !oldIds.has(i.id)) {
+                nextSelected.add(i.id);
+            }
+        });
+        state.selectedCartIds = nextSelected;
         document.getElementById('cartCount').textContent = res.total_items || 0;
         renderCartModal();
     } catch (_) {}
@@ -1222,6 +1232,19 @@ function openCartModal() {
     document.getElementById('cartModal').classList.add('open');
 }
 
+function toggleCartItem(id, checked) {
+    if (checked) state.selectedCartIds.add(id);
+    else state.selectedCartIds.delete(id);
+    renderCartModal();
+}
+
+function toggleAllCartItems(checked) {
+    state.selectedCartIds = checked
+        ? new Set((state.cart.data || []).map(i => i.id))
+        : new Set();
+    renderCartModal();
+}
+
 function renderCartModal() {
     const list = document.getElementById('cartItemsList');
     const totalBar = document.getElementById('cartTotalBar');
@@ -1234,9 +1257,22 @@ function renderCartModal() {
         return;
     }
 
+    const allChecked = items.every(i => state.selectedCartIds.has(i.id));
+    const selectedItems = items.filter(i => state.selectedCartIds.has(i.id));
+    const selectedQty = selectedItems.reduce((sum, i) => sum + i.quantity, 0);
+    const selectedTotal = selectedItems.reduce((sum, i) => sum + i.subtotal, 0);
+
     document.getElementById('checkoutForm').style.display = 'block';
-    list.innerHTML = items.map(item => `
+    list.innerHTML = `
+        <label class="check-inline" style="margin-bottom:8px; font-weight:600;">
+            <input type="checkbox" ${allChecked ? 'checked' : ''} onchange="toggleAllCartItems(this.checked)">
+            Pilih Semua (${items.length} produk)
+        </label>
+    ` + items.map(item => `
         <div class="cart-item-row">
+            <input type="checkbox" style="width:auto; cursor:pointer;"
+                ${state.selectedCartIds.has(item.id) ? 'checked' : ''}
+                onchange="toggleCartItem(${item.id}, this.checked)">
             <img src="${escapeHtml(item.product?.image || defaultProdImg)}" alt="">
             <div style="flex:1;">
                 <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(item.product?.name || '-')}</div>
@@ -1248,7 +1284,7 @@ function renderCartModal() {
         </div>
     `).join('');
 
-    totalBar.innerHTML = `<span>Total Belanja (${state.cart.total_items} item)</span><span>${rupiah(state.cart.grand_total)}</span>`;
+    totalBar.innerHTML = `<span>Total Dipilih (${selectedQty} item)</span><span>${rupiah(selectedTotal)}</span>`;
 }
 
 async function updateCartQty(id, qty) {
@@ -1272,10 +1308,16 @@ async function removeCartItem(id) {
 
 async function submitCheckout(e) {
     e.preventDefault();
+    const selectedIds = Array.from(state.selectedCartIds);
+    if (!selectedIds.length) {
+        showAlert('Pilih minimal satu barang di keranjang untuk di-checkout.', 'error');
+        return;
+    }
     try {
         await api('/api/cart/checkout', {
             method: 'POST',
             body: JSON.stringify({
+                cart_item_ids: selectedIds,
                 shipping_address: document.getElementById('checkoutAddress').value,
                 recipient_phone: document.getElementById('checkoutPhone').value,
                 payment_method: document.getElementById('checkoutPayment').value,
