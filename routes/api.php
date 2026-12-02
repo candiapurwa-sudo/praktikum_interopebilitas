@@ -5,9 +5,11 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ProductQuestionController;
 use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SellerReportController;
 use App\Http\Controllers\Api\StreamController;
+use App\Http\Controllers\Api\WishlistController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('throttle:auth')->group(function () {
@@ -18,6 +20,7 @@ Route::middleware('throttle:auth')->group(function () {
 // Katalog publik (read-only), stream real-time, & webhook payment idempoten
 Route::get('catalog', [ProductController::class, 'browse']);
 Route::get('products/{id}/reviews', [ReviewController::class, 'forProduct']);
+Route::get('products/{id}/questions', [ProductQuestionController::class, 'index']);
 Route::get('stream', [StreamController::class, 'events']);
 Route::get('realtime/status', [StreamController::class, 'status']);
 Route::post('webhooks/payment', [PaymentController::class, 'webhook']);
@@ -45,6 +48,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::middleware('abilities:products:delete')->group(function () {
         Route::delete('/products/{id}', [ProductController::class, 'delete']);
     });
+
+    Route::get('/wishlist', [WishlistController::class, 'index']);
+    Route::post('/wishlist/toggle', [WishlistController::class, 'toggle']);
+    Route::post('/products/{id}/questions', [ProductQuestionController::class, 'store']);
 
     Route::get('/cart', [CartController::class, 'index']);
     Route::post('/cart', [CartController::class, 'store']);

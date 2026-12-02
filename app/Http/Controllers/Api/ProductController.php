@@ -40,7 +40,12 @@ class ProductController extends Controller
     {
         $query = Product::with('seller:id,name,role,avatar')
             ->withAvg('reviews', 'rating')
-            ->withCount('reviews');
+            ->withCount('reviews')
+            ->withSum(['orders as sold_count' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'quantity');
+
+        if ($request->filled('seller_id')) {
+            $query->where('user_id', (int) $request->input('seller_id'));
+        }
 
         if ($request->filled('category')) {
             $query->where('category', $request->string('category'));
@@ -91,7 +96,12 @@ class ProductController extends Controller
             'subcategory' => $product->subcategory,
             'description' => $product->description,
             'price' => $product->price,
+            'original_price' => $product->original_price,
+            'discount_percent' => ($product->original_price && $product->original_price > $product->price)
+                ? (int) round((($product->original_price - $product->price) / $product->original_price) * 100)
+                : 0,
             'stock' => $product->stock,
+            'sold_count' => (int) ($product->sold_count ?? 0),
             'unit' => $product->unit,
             'condition' => $product->condition,
             'location' => $product->location,

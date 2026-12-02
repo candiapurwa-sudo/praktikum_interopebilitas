@@ -21,6 +21,7 @@ class UpdateProductRequest extends FormRequest
             'subcategory' => ['nullable', 'string', 'max:60'],
             'description' => ['nullable', 'string', 'max:2000'],
             'price' => ['sometimes', 'required', 'integer', 'min:100'],
+            'original_price' => ['nullable', 'integer', 'min:100'],
             'stock' => ['sometimes', 'required', 'integer', 'min:0'],
             'unit' => ['sometimes', 'required', 'string', 'max:30'],
             'condition' => ['nullable', Rule::in(['baru', 'bekas', 'segar', 'olahan'])],

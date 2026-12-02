@@ -26,6 +26,7 @@ class Product extends Model
         'subcategory',
         'description',
         'price',
+        'original_price',
         'stock',
         'unit',
         'condition',
@@ -37,6 +38,7 @@ class Product extends Model
     {
         return [
             'price' => 'integer',
+            'original_price' => 'integer',
             'stock' => 'integer',
         ];
     }
@@ -54,5 +56,10 @@ class Product extends Model
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class, 'product_id');
+    }
+
+    public function questions(): HasMany
+    {
+        return $this->hasMany(ProductQuestion::class, 'product_id');
     }
 }
