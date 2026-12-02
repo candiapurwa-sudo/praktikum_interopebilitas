@@ -57,7 +57,7 @@ class DatabaseSeeder extends Seeder
                     'unit' => 'unit',
                     'condition' => 'baru',
                     'location' => 'Subang, Jawa Barat',
-                    'image' => '/images/products/traktor-mini.svg',
+                    'image' => '/images/products/traktor-mini.jpg',
                 ],
                 [
                     'user_id' => $petani->id,
@@ -70,7 +70,7 @@ class DatabaseSeeder extends Seeder
                     'unit' => 'unit',
                     'condition' => 'baru',
                     'location' => 'Karawang, Jawa Barat',
-                    'image' => '/images/products/sprayer-elektrik.svg',
+                    'image' => '/images/products/sprayer-elektrik.jpg',
                 ],
                 [
                     'user_id' => $petani->id,
@@ -83,7 +83,7 @@ class DatabaseSeeder extends Seeder
                     'unit' => 'unit',
                     'condition' => 'baru',
                     'location' => 'Lamongan, Jawa Timur',
-                    'image' => '/images/products/perontok-padi.svg',
+                    'image' => '/images/products/perontok-padi.jpg',
                 ],
                 [
                     'user_id' => $petani->id,
@@ -96,7 +96,7 @@ class DatabaseSeeder extends Seeder
                     'unit' => 'kg',
                     'condition' => 'segar',
                     'location' => 'Cianjur, Jawa Barat',
-                    'image' => '/images/products/beras-organik.svg',
+                    'image' => '/images/products/beras-organik.jpg',
                 ],
                 [
                     'user_id' => $petani->id,
@@ -109,7 +109,7 @@ class DatabaseSeeder extends Seeder
                     'unit' => 'kg',
                     'condition' => 'olahan',
                     'location' => 'Grobogan, Jawa Tengah',
-                    'image' => '/images/products/jagung-pipil.svg',
+                    'image' => '/images/products/jagung-pipil.jpg',
                 ],
                 [
                     'user_id' => $petani->id,
@@ -122,7 +122,7 @@ class DatabaseSeeder extends Seeder
                     'unit' => 'kg',
                     'condition' => 'segar',
                     'location' => 'Garut, Jawa Barat',
-                    'image' => '/images/products/cabai-merah.svg',
+                    'image' => '/images/products/cabai-merah.jpg',
                 ],
             ];
 
