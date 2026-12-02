@@ -18,7 +18,7 @@
         <div id="demoQuick" style="margin-bottom:10px; font-size:0.78rem; color:var(--muted);">
             Akun demo (password: <code>password123</code>):
             <div style="display:flex; gap:6px; margin-top:5px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm" onclick="fillDemo('petani@tani.id','manage')">Penjual</button>
+                <button type="button" class="btn btn-sm" onclick="fillDemo('petani@tani.id','manage')">Admin (Petani)</button>
                 <button type="button" class="btn btn-sm" onclick="fillDemo('pembeli@tani.id','buyer')">Pembeli</button>
                 <button type="button" class="btn btn-sm" onclick="fillDemo('admin@tani.id','manage')">Super Admin</button>
             </div>

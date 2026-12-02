@@ -89,3 +89,10 @@ it('menolak akses profile tanpa token dan mengizinkan setelah login', function (
         ->postJson('/api/logout')
         ->assertOk();
 });
+
+it('mewajibkan autentikasi login untuk mengakses fitur pembeli, admin petani, dan super admin', function () {
+    $this->postJson('/api/demo/switch-role', ['role' => 'admin'])->assertNotFound();
+    $this->getJson('/api/admin/dashboard')->assertUnauthorized();
+    $this->getJson('/api/seller/reports')->assertUnauthorized();
+    $this->getJson('/api/cart')->assertUnauthorized();
+});

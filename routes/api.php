@@ -24,9 +24,6 @@ Route::middleware('throttle:auth')->group(function () {
     Route::post('verify-otp', [AuthController::class, 'verifyOtp']);
 });
 
-// Demo role switcher (Pembeli / Penjual / Admin)
-Route::post('demo/switch-role', [AuthController::class, 'switchRole']);
-
 // Katalog publik, autocomplete, voucher, stream real-time, & webhook payment idempoten
 Route::get('catalog', [ProductController::class, 'browse']);
 Route::get('catalog/suggest', [ProductController::class, 'suggest']);

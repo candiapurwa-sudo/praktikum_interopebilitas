@@ -92,25 +92,22 @@ window.syncAuthUI = function () {
     }
 };
 
-window.switchDemoRole = async function (role) {
-    try {
-        const res = await api('/api/demo/switch-role', {
-            method: 'POST',
-            body: JSON.stringify({ role }),
-        });
-        TaniState.token = res.token;
-        TaniState.user = res.user;
-        TaniState.abilities = res.abilities;
-        localStorage.setItem('tn_token', res.token);
-        localStorage.setItem('tn_user', JSON.stringify(res.user));
-        localStorage.setItem('tn_abilities', JSON.stringify(res.abilities));
-        playShellEntrance();
-        syncAuthUI();
-        if (typeof loadProducts === 'function') loadProducts();
-        showAlert(`Beralih ke mode ${role.toUpperCase()}: ${res.user.name}`);
-    } catch (err) {
-        showAlert(err.message, 'error');
+window.switchDemoRole = function (role) {
+    if (TaniState.token && TaniState.user?.role === role) {
+        return showAlert(`Anda sudah login sebagai ${TaniState.user.name}.`);
     }
+    const presets = {
+        pembeli: { email: 'pembeli@tani.id', mode: 'buyer', label: 'Pembeli' },
+        petani: { email: 'petani@tani.id', mode: 'manage', label: 'Admin (Petani)' },
+        admin: { email: 'admin@tani.id', mode: 'manage', label: 'Super Admin' },
+    };
+    const p = presets[role] || presets.pembeli;
+    switchAuthTab('login');
+    document.getElementById('authEmail').value = p.email;
+    document.getElementById('authPassword').value = '';
+    document.getElementById('authMode').value = p.mode;
+    openAuthModal();
+    showAlert(`Silakan masukkan password untuk login sebagai ${p.label}.`);
 };
 
 window.switchAuthTab = function (mode) {
