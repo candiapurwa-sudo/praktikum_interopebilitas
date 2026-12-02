@@ -23,11 +23,11 @@ class StreamController extends Controller
             $seen = (string) $lastVersion;
             $start = time();
 
-            echo "retry: 2000\n\n";
+            echo "retry: 500\n\n";
             @ob_flush();
             @flush();
 
-            while (! connection_aborted() && (time() - $start) < 20) {
+            while (! connection_aborted() && (time() - $start) < 3) {
                 $current = RealtimeBroadcaster::current();
                 $version = (string) ($current['version'] ?? '0');
 
@@ -37,13 +37,10 @@ class StreamController extends Controller
                     echo 'data: '.json_encode($current)."\n\n";
                     @ob_flush();
                     @flush();
-                } else {
-                    echo ": heartbeat\n\n";
-                    @ob_flush();
-                    @flush();
+                    break;
                 }
 
-                sleep(1);
+                usleep(200000);
             }
         }, 200, [
             'Content-Type' => 'text/event-stream',

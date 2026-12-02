@@ -1506,35 +1506,50 @@ loadProducts();
     requestAnimationFrame(animateBg);
 })();
 
-// Real-Time Server-Sent Events (SSE)
+// Real-Time Fast Sync (BroadcastChannel <5ms + Non-Blocking Live Poll 800ms)
 (() => {
     const badge = document.getElementById('realtimeBadge');
     let lastVersion = '0';
+    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('taniniaga_realtime') : null;
 
-    function connectStream() {
-        const es = new EventSource(`/api/stream?last_version=${encodeURIComponent(lastVersion)}`);
-        es.onopen = () => {
-            if (badge) badge.textContent = '🟢 Live Real-Time';
-        };
-        es.addEventListener('marketplace', e => {
-            try {
-                const payload = JSON.parse(e.data);
-                if (payload.version) lastVersion = payload.version;
-                loadProducts();
-                if (state.token) {
-                    loadCart();
-                    if (document.getElementById('ordersPanel').classList.contains('show')) loadOrders();
-                }
-                if (payload.message) showAlert(`⚡ Real-time: ${payload.message}`);
-            } catch (_) {}
-        });
-        es.onerror = () => {
-            if (badge) badge.textContent = '🟡 Reconnecting...';
-            es.close();
-            setTimeout(connectStream, 3000);
-        };
+    function applyRealtimeEvent(payload) {
+        if (!payload || !payload.version || payload.version === lastVersion) return;
+        lastVersion = payload.version;
+        loadProducts();
+        if (state.token) {
+            loadCart();
+            if (document.getElementById('ordersPanel').classList.contains('show')) loadOrders();
+        }
+        if (payload.message) showAlert(`⚡ Real-time: ${payload.message}`);
     }
-    connectStream();
+
+    if (bc) {
+        bc.onmessage = e => applyRealtimeEvent(e.data);
+    }
+
+    async function checkRealtime() {
+        try {
+            const res = await fetch('/api/realtime/status', { headers: { 'Accept': 'application/json' } });
+            if (res.ok) {
+                const json = await res.json();
+                const rt = json.realtime;
+                if (badge) badge.textContent = '🟢 Live Real-Time';
+                if (rt && rt.version && rt.version !== '0') {
+                    if (lastVersion === '0') {
+                        lastVersion = rt.version;
+                    } else if (rt.version !== lastVersion) {
+                        applyRealtimeEvent(rt);
+                        if (bc) bc.postMessage(rt);
+                    }
+                }
+            }
+        } catch (_) {
+            if (badge) badge.textContent = '🟡 Reconnecting...';
+        }
+        setTimeout(checkRealtime, 800);
+    }
+
+    checkRealtime();
 })();
 </script>
 </body>
