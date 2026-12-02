@@ -88,10 +88,11 @@ it('menggunakan alamat dan no telp dari profil saat checkout tanpa mengirim inpu
 
     $this->postJson('/api/cart/checkout', [
         'cart_item_ids' => [$itemId],
-        'payment_method' => 'transfer',
+        'payment_method' => 'qris',
     ])->assertCreated()
         ->assertJsonPath('data.0.shipping_address', 'Jl. Kebun Jeruk No. 9, Bogor')
-        ->assertJsonPath('data.0.recipient_phone', '081200001111');
+        ->assertJsonPath('data.0.recipient_phone', '081200001111')
+        ->assertJsonPath('data.0.payment_method', 'qris');
 });
 
 it('hanya meng-checkout barang yang dipilih lewat checkbox dan menyisakan barang lain di keranjang', function () {

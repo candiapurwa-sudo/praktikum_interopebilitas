@@ -425,10 +425,32 @@
             margin-bottom: 8px;
         }
         .cart-item-row img {
-            width: 54px;
-            height: 44px;
+            width: 56px;
+            height: 46px;
             border-radius: 10px;
             object-fit: cover;
+            flex-shrink: 0;
+        }
+        .pay-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            cursor: pointer;
+            transition: 0.15s ease;
+        }
+        .pay-option:hover { background: rgba(255, 255, 255, 0.14); }
+        .pay-option input { width: auto; }
+        .qris-box {
+            margin-top: 10px;
+            padding: 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.94);
+            color: #111827;
+            text-align: center;
         }
 
         .orders-panel {
@@ -731,17 +753,82 @@
     </div>
 </div>
 
-<!-- Cart & Checkout Modal -->
+<!-- Cart Modal (Step 1) -->
 <div id="cartModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('cartModal')">
     <div class="modal">
         <div class="modal-header">
-            <h3>🛒 Keranjang & Checkout</h3>
+            <h3>🛒 Keranjang Belanja</h3>
             <button class="btn btn-sm" onclick="closeModal('cartModal')">✕</button>
         </div>
         <div id="cartItemsList" style="margin-bottom:14px;"></div>
         <div id="cartTotalBar" style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem; margin-bottom:14px; color:#fde68a;"></div>
-        <form id="checkoutForm" onsubmit="submitCheckout(event)">
-            <button type="submit" class="btn btn-accent" style="width:100%; justify-content:center;">Checkout Sekarang</button>
+        <div id="checkoutForm">
+            <button type="button" class="btn btn-accent" style="width:100%; justify-content:center;" onclick="goToPayment()">Checkout Sekarang →</button>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal (Step 2: Alamat Tujuan + QRIS / COD) -->
+<div id="paymentModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('paymentModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>💳 Menu Pembayaran</h3>
+            <button class="btn btn-sm" onclick="closeModal('paymentModal')">✕</button>
+        </div>
+        <form onsubmit="submitPayment(event)">
+            <div id="paymentSummary" style="font-size:0.85rem; color:var(--muted); margin-bottom:12px; padding:10px 12px; border-radius:16px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18);"></div>
+
+            <div class="form-group">
+                <label>Pastikan Alamat Tujuan Pengiriman</label>
+                <textarea id="payAddress" required rows="2" placeholder="Masukkan alamat lengkap tujuan pengiriman..."></textarea>
+                <label class="check-inline" style="margin-top:6px;">
+                    <input type="checkbox" id="confirmAddressCheck" required>
+                    Saya pastikan alamat tujuan di atas sudah benar
+                </label>
+            </div>
+
+            <div class="form-group">
+                <label>Pilih Metode Pembayaran</label>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <label class="pay-option">
+                        <input type="radio" name="payMethod" value="qris" checked onchange="togglePayView()">
+                        <div>
+                            <div style="font-weight:700; font-size:0.88rem;">📱 QRIS</div>
+                            <div style="font-size:0.74rem; color:var(--muted);">Scan QR Instan</div>
+                        </div>
+                    </label>
+                    <label class="pay-option">
+                        <input type="radio" name="payMethod" value="cod" onchange="togglePayView()">
+                        <div>
+                            <div style="font-weight:700; font-size:0.88rem;">🚚 COD</div>
+                            <div style="font-size:0.74rem; color:var(--muted);">Bayar di Tempat</div>
+                        </div>
+                    </label>
+                </div>
+
+                <div id="qrisPreview" class="qris-box">
+                    <div style="font-weight:800; font-size:0.85rem; margin-bottom:6px;">QRIS TaniNiaga</div>
+                    <svg width="130" height="130" viewBox="0 0 130 130" style="margin:0 auto; display:block;" aria-label="QRIS Code">
+                        <rect width="130" height="130" fill="#ffffff"/>
+                        <rect x="8" y="8" width="32" height="32" fill="none" stroke="#111" stroke-width="5"/>
+                        <rect x="16" y="16" width="16" height="16" fill="#111"/>
+                        <rect x="90" y="8" width="32" height="32" fill="none" stroke="#111" stroke-width="5"/>
+                        <rect x="98" y="16" width="16" height="16" fill="#111"/>
+                        <rect x="8" y="90" width="32" height="32" fill="none" stroke="#111" stroke-width="5"/>
+                        <rect x="16" y="98" width="16" height="16" fill="#111"/>
+                        <path d="M50 12h8v8h-8zM66 12h12v8H66zM50 28h16v8H50zM72 28h8v12h-8zM12 50h16v8H12zM36 50h12v12H36zM56 52h16v16H56zM80 50h12v8H80zM100 50h18v12h-18zM12 68h12v12H12zM48 76h12v8H48zM70 72h16v16H70zM96 74h22v10H96zM50 96h14v10H50zM74 96h12v18H74zM96 94h22v24H96z" fill="#111"/>
+                    </svg>
+                    <div id="qrisAmount" style="font-weight:700; font-size:0.85rem; margin-top:6px; color:#15803d;"></div>
+                </div>
+                <div id="codPreview" style="display:none; margin-top:10px; padding:10px 12px; border-radius:14px; background:rgba(245,158,11,0.18); border:1px solid rgba(253,224,71,0.4); font-size:0.82rem;">
+                    💵 Pembayaran dilakukan secara tunai langsung kepada kurir saat pesanan tiba di alamat tujuan Anda.
+                </div>
+            </div>
+
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="btn" style="flex:1; justify-content:center;" onclick="closeModal('paymentModal'); openCartModal();">← Kembali</button>
+                <button type="submit" class="btn btn-accent" style="flex:2; justify-content:center;">Bayar &amp; Buat Pesanan</button>
+            </div>
         </form>
     </div>
 </div>
@@ -1286,25 +1373,56 @@ async function removeCartItem(id) {
     }
 }
 
-async function submitCheckout(e) {
+function goToPayment() {
+    const selectedIds = Array.from(state.selectedCartIds);
+    if (!selectedIds.length) {
+        showAlert('Pilih minimal satu barang di keranjang untuk di-checkout.', 'error');
+        return;
+    }
+    const items = (state.cart.data || []).filter(i => state.selectedCartIds.has(i.id));
+    const total = items.reduce((s, i) => s + i.subtotal, 0);
+
+    document.getElementById('paymentSummary').innerHTML =
+        items.map(i => `<div>• ${escapeHtml(i.product?.name || '-')} (${i.quantity}×) — <strong>${rupiah(i.subtotal)}</strong></div>`).join('') +
+        `<div style="margin-top:6px; padding-top:6px; border-top:1px solid rgba(255,255,255,0.2); color:#fde68a; font-weight:800;">Total Tagihan: ${rupiah(total)}</div>`;
+
+    document.getElementById('qrisAmount').textContent = `Total Scan: ${rupiah(total)}`;
+    document.getElementById('payAddress').value = state.user?.address || '';
+    document.getElementById('confirmAddressCheck').checked = false;
+
+    closeModal('cartModal');
+    togglePayView();
+    document.getElementById('paymentModal').classList.add('open');
+}
+
+function togglePayView() {
+    const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'qris';
+    document.getElementById('qrisPreview').style.display = method === 'qris' ? 'block' : 'none';
+    document.getElementById('codPreview').style.display = method === 'cod' ? 'block' : 'none';
+}
+
+async function submitPayment(e) {
     e.preventDefault();
     const selectedIds = Array.from(state.selectedCartIds);
     if (!selectedIds.length) {
         showAlert('Pilih minimal satu barang di keranjang untuk di-checkout.', 'error');
         return;
     }
+    const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'qris';
     try {
         await api('/api/cart/checkout', {
             method: 'POST',
             body: JSON.stringify({
                 cart_item_ids: selectedIds,
+                shipping_address: document.getElementById('payAddress').value,
+                payment_method: method,
             }),
         });
-        closeModal('cartModal');
+        closeModal('paymentModal');
         await loadCart();
         await loadProducts();
         if (document.getElementById('ordersPanel').classList.contains('show')) loadOrders();
-        showAlert('Checkout berhasil! Pesanan Anda telah dibuat.');
+        showAlert(`Pesanan berhasil dibuat via ${method.toUpperCase()}!`);
     } catch (err) {
         showAlert(err.message, 'error');
     }

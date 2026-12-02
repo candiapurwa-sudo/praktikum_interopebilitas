@@ -19,7 +19,7 @@ class CheckoutRequest extends FormRequest
             'cart_item_ids.*' => ['integer', 'exists:cart_items,id'],
             'shipping_address' => ['nullable', 'string', 'min:5', 'max:255'],
             'recipient_phone' => ['nullable', 'string', 'max:30'],
-            'payment_method' => ['sometimes', 'string', Rule::in(['transfer', 'cod', 'ewallet'])],
+            'payment_method' => ['sometimes', 'string', Rule::in(['qris', 'cod', 'transfer', 'ewallet'])],
         ];
     }
 
@@ -28,7 +28,7 @@ class CheckoutRequest extends FormRequest
         return [
             'shipping_address.required' => 'Alamat pengiriman wajib diisi.',
             'shipping_address.min' => 'Alamat pengiriman minimal 5 karakter.',
-            'payment_method.in' => 'Metode pembayaran harus transfer, cod, atau ewallet.',
+            'payment_method.in' => 'Metode pembayaran harus qris, cod, transfer, atau ewallet.',
         ];
     }
 }
