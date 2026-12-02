@@ -17,7 +17,7 @@ class CheckoutRequest extends FormRequest
         return [
             'cart_item_ids' => ['sometimes', 'array', 'min:1'],
             'cart_item_ids.*' => ['integer', 'exists:cart_items,id'],
-            'shipping_address' => ['required', 'string', 'min:5', 'max:255'],
+            'shipping_address' => ['nullable', 'string', 'min:5', 'max:255'],
             'recipient_phone' => ['nullable', 'string', 'max:30'],
             'payment_method' => ['sometimes', 'string', Rule::in(['transfer', 'cod', 'ewallet'])],
         ];

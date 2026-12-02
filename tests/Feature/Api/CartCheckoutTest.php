@@ -67,6 +67,33 @@ it('menolak checkout jika keranjang kosong', function () {
         ->assertJsonValidationErrors(['cart']);
 });
 
+it('menggunakan alamat dan no telp dari profil saat checkout tanpa mengirim input manual', function () {
+    $seller = User::factory()->create(['role' => 'petani']);
+    $buyer = User::factory()->create([
+        'role' => 'pembeli',
+        'phone' => '081200001111',
+        'address' => 'Jl. Kebun Jeruk No. 9, Bogor',
+    ]);
+    $product = Product::create([
+        'user_id' => $seller->id,
+        'name' => 'Jagung Pipil',
+        'category' => 'hasil_pertanian',
+        'price' => 7000,
+        'stock' => 20,
+        'unit' => 'kg',
+    ]);
+
+    Sanctum::actingAs($buyer, ['orders:create']);
+    $itemId = $this->postJson('/api/cart', ['product_id' => $product->id, 'quantity' => 3])->json('data.id');
+
+    $this->postJson('/api/cart/checkout', [
+        'cart_item_ids' => [$itemId],
+        'payment_method' => 'transfer',
+    ])->assertCreated()
+        ->assertJsonPath('data.0.shipping_address', 'Jl. Kebun Jeruk No. 9, Bogor')
+        ->assertJsonPath('data.0.recipient_phone', '081200001111');
+});
+
 it('hanya meng-checkout barang yang dipilih lewat checkbox dan menyisakan barang lain di keranjang', function () {
     $seller = User::factory()->create(['role' => 'petani']);
     $buyer = User::factory()->create(['role' => 'pembeli']);

@@ -110,6 +110,13 @@ class CartController extends Controller
         $data = $request->validated();
 
         $orders = DB::transaction(function () use ($user, $data) {
+            $shippingAddress = $data['shipping_address'] ?? $user->address;
+            if (empty($shippingAddress)) {
+                throw ValidationException::withMessages([
+                    'shipping_address' => ['Alamat pengiriman belum diisi di Profil. Silakan lengkapi alamat di menu Profil terlebih dahulu.'],
+                ]);
+            }
+
             $query = CartItem::where('user_id', $user->id);
 
             if (! empty($data['cart_item_ids'])) {
@@ -144,7 +151,7 @@ class CartController extends Controller
                     'quantity' => $item->quantity,
                     'total_price' => $totalPrice,
                     'status' => 'pending',
-                    'shipping_address' => $data['shipping_address'],
+                    'shipping_address' => $shippingAddress,
                     'recipient_phone' => $data['recipient_phone'] ?? $user->phone,
                     'payment_method' => $data['payment_method'] ?? 'transfer',
                 ])->load(['product:id,name,category,price,unit,image', 'buyer:id,name']);
