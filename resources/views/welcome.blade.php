@@ -29,11 +29,6 @@
                 <span style="cursor:pointer;" onclick="showAlert('Pusat Bantuan: Hubungi support@taniniaga.id')">Pusat Bantuan</span>
                 <span style="cursor:pointer;" onclick="showAlert('Aplikasi Mobile TaniNiaga segera hadir di Android & iOS')">Unduh Aplikasi</span>
             </div>
-            <div class="role-switcher" title="Pilih Role untuk Login">
-                <button data-role="pembeli" onclick="switchDemoRole('pembeli')">Pembeli</button>
-                <button data-role="petani" onclick="switchDemoRole('petani')">Admin (Petani)</button>
-                <button data-role="admin" onclick="switchDemoRole('admin')">Super Admin</button>
-            </div>
         </div>
 
         <div class="main-nav">
