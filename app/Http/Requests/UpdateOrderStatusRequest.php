@@ -17,6 +17,8 @@ class UpdateOrderStatusRequest extends FormRequest
     {
         return [
             'status' => ['required', Rule::in(Order::STATUSES)],
+            'courier' => ['nullable', 'string', 'max:60'],
+            'tracking_number' => ['nullable', 'string', 'max:100'],
         ];
     }
 

@@ -7,8 +7,8 @@ use App\Http\Requests\CheckoutRequest;
 use App\Http\Requests\StoreCartItemRequest;
 use App\Http\Requests\UpdateCartItemRequest;
 use App\Models\CartItem;
-use App\Models\Order;
 use App\Models\Product;
+use App\Services\OrderService;
 use App\Support\OrderCalculator;
 use App\Support\RealtimeBroadcaster;
 use Illuminate\Http\Request;
@@ -17,6 +17,8 @@ use Illuminate\Validation\ValidationException;
 
 class CartController extends Controller
 {
+    public function __construct(private readonly OrderService $orderService) {}
+
     public function index(Request $request)
     {
         $items = CartItem::with('product.seller:id,name')
@@ -24,14 +26,24 @@ class CartController extends Controller
             ->latest()
             ->get();
 
-        $formatted = $items->map(function (CartItem $item) {
+        $hasWarnings = false;
+
+        $formatted = $items->map(function (CartItem $item) use (&$hasWarnings) {
             $price = $item->product?->price ?? 0;
+            $availableStock = $item->product?->stock ?? 0;
+            $insufficient = $availableStock < $item->quantity;
+
+            if ($insufficient) {
+                $hasWarnings = true;
+            }
 
             return [
                 'id' => $item->id,
                 'product_id' => $item->product_id,
                 'quantity' => $item->quantity,
                 'subtotal' => $price * $item->quantity,
+                'available_stock' => $availableStock,
+                'is_stock_insufficient' => $insufficient,
                 'product' => $item->product,
             ];
         });
@@ -40,6 +52,7 @@ class CartController extends Controller
             'data' => $formatted,
             'total_items' => $items->sum('quantity'),
             'grand_total' => $formatted->sum('subtotal'),
+            'has_warnings' => $hasWarnings,
         ]);
     }
 
@@ -48,6 +61,12 @@ class CartController extends Controller
         $data = $request->validated();
         $userId = $request->user()->id;
         $product = Product::findOrFail($data['product_id']);
+
+        if ($product->user_id === $userId) {
+            throw ValidationException::withMessages([
+                'product_id' => ['Anda tidak dapat memasukkan produk milik sendiri ke keranjang.'],
+            ]);
+        }
 
         $existing = CartItem::where('user_id', $userId)
             ->where('product_id', $product->id)
@@ -135,26 +154,13 @@ class CartController extends Controller
 
             foreach ($cartItems as $item) {
                 $product = Product::lockForUpdate()->findOrFail($item->product_id);
-
-                if (! OrderCalculator::hasEnoughStock($product->stock, $item->quantity)) {
-                    throw ValidationException::withMessages([
-                        'quantity' => ["Stok {$product->name} tidak mencukupi (tersisa {$product->stock} {$product->unit})."],
-                    ]);
-                }
-
-                $totalPrice = OrderCalculator::calculateTotal($product->price, $item->quantity);
-                $product->decrement('stock', $item->quantity);
-
-                $createdOrders[] = Order::create([
-                    'buyer_id' => $user->id,
-                    'product_id' => $product->id,
-                    'quantity' => $item->quantity,
-                    'total_price' => $totalPrice,
-                    'status' => 'pending',
+                $order = $this->orderService->createOrderForProduct($user, $product, $item->quantity, [
                     'shipping_address' => $shippingAddress,
                     'recipient_phone' => $data['recipient_phone'] ?? $user->phone,
-                    'payment_method' => $data['payment_method'] ?? 'transfer',
-                ])->load(['product:id,name,category,price,unit,image', 'buyer:id,name']);
+                    'payment_method' => $data['payment_method'] ?? 'qris',
+                ]);
+
+                $createdOrders[] = $order->load(['product:id,name,category,price,unit,image', 'buyer:id,name']);
             }
 
             CartItem::where('user_id', $user->id)

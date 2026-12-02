@@ -21,20 +21,39 @@ class Order extends Model
     protected $fillable = [
         'buyer_id',
         'product_id',
+        'product_name',
+        'unit_price',
         'quantity',
         'total_price',
         'status',
         'shipping_address',
         'recipient_phone',
         'payment_method',
+        'courier',
+        'tracking_number',
+        'cancelled_at',
+        'completed_at',
     ];
 
     protected function casts(): array
     {
         return [
+            'unit_price' => 'integer',
             'quantity' => 'integer',
             'total_price' => 'integer',
+            'cancelled_at' => 'datetime',
+            'completed_at' => 'datetime',
         ];
+    }
+
+    public function payment()
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+    public function ledgerEntry()
+    {
+        return $this->hasOne(LedgerEntry::class);
     }
 
     public function buyer(): BelongsTo
