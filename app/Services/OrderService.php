@@ -30,17 +30,29 @@ class OrderService
             ]);
         }
 
-        $totalPrice = OrderCalculator::calculateTotal($lockedProduct->price, $quantity);
+        $unitPrice = $lockedProduct->effectiveUnitPrice($quantity);
+        $subtotal = OrderCalculator::calculateTotal($unitPrice, $quantity);
+        $shipping = (int) ($meta['shipping_cost'] ?? 0);
+        $insurance = (int) ($meta['insurance_cost'] ?? 0);
+        $discount = (int) ($meta['discount_amount'] ?? 0);
+        $totalPrice = max(0, $subtotal + $shipping + $insurance - $discount);
+
         $lockedProduct->decrement('stock', $quantity);
 
         return Order::create([
             'buyer_id' => $buyer->id,
             'product_id' => $lockedProduct->id,
             'product_name' => $lockedProduct->name,
-            'unit_price' => $lockedProduct->price,
+            'unit_price' => $unitPrice,
+            'variant_selected' => $meta['variant_selected'] ?? null,
             'quantity' => $quantity,
             'total_price' => $totalPrice,
+            'shipping_cost' => $shipping,
+            'insurance_cost' => $insurance,
+            'voucher_code' => $meta['voucher_code'] ?? null,
+            'discount_amount' => $discount,
             'status' => 'pending',
+            'escrow_status' => 'held',
             'shipping_address' => $meta['shipping_address'],
             'recipient_phone' => $meta['recipient_phone'] ?? $buyer->phone,
             'payment_method' => $meta['payment_method'] ?? 'qris',
@@ -50,16 +62,16 @@ class OrderService
     /**
      * Batalkan pesanan dan kembalikan stok produk secara atomik.
      */
-    public function cancelOrder(Order $order): Order
+    public function cancelOrder(Order $order, bool $forceDisputeRefund = false): Order
     {
-        return DB::transaction(function () use ($order) {
+        return DB::transaction(function () use ($order, $forceDisputeRefund) {
             $lockedOrder = Order::lockForUpdate()->findOrFail($order->id);
 
             if ($lockedOrder->status === 'cancelled') {
                 return $lockedOrder;
             }
 
-            if (in_array($lockedOrder->status, ['shipped', 'completed'], true)) {
+            if (! $forceDisputeRefund && in_array($lockedOrder->status, ['shipped', 'completed'], true)) {
                 throw ValidationException::withMessages([
                     'status' => ['Pesanan yang sudah dikirim atau selesai tidak dapat dibatalkan.'],
                 ]);
@@ -90,6 +102,10 @@ class OrderService
         }
 
         $split = CommissionCalculator::split($order->total_price, $order->product->category);
+
+        if ($order->escrow_status === 'held') {
+            $order->update(['escrow_status' => 'released']);
+        }
 
         return LedgerEntry::firstOrCreate(
             ['order_id' => $order->id],

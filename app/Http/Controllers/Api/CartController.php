@@ -8,7 +8,9 @@ use App\Http\Requests\StoreCartItemRequest;
 use App\Http\Requests\UpdateCartItemRequest;
 use App\Models\CartItem;
 use App\Models\Product;
+use App\Models\Voucher;
 use App\Services\OrderService;
+use App\Support\LogisticsCalculator;
 use App\Support\OrderCalculator;
 use App\Support\RealtimeBroadcaster;
 use Illuminate\Http\Request;
@@ -21,7 +23,7 @@ class CartController extends Controller
 
     public function index(Request $request)
     {
-        $items = CartItem::with('product.seller:id,name')
+        $items = CartItem::with('product.seller:id,name,store_name,store_verified')
             ->where('user_id', $request->user()->id)
             ->latest()
             ->get();
@@ -29,8 +31,9 @@ class CartController extends Controller
         $hasWarnings = false;
 
         $formatted = $items->map(function (CartItem $item) use (&$hasWarnings) {
-            $price = $item->product?->price ?? 0;
-            $availableStock = $item->product?->stock ?? 0;
+            $product = $item->product;
+            $unitPrice = $product ? $product->effectiveUnitPrice($item->quantity) : 0;
+            $availableStock = $product?->stock ?? 0;
             $insufficient = $availableStock < $item->quantity;
 
             if ($insufficient) {
@@ -41,10 +44,12 @@ class CartController extends Controller
                 'id' => $item->id,
                 'product_id' => $item->product_id,
                 'quantity' => $item->quantity,
-                'subtotal' => $price * $item->quantity,
+                'unit_price' => $unitPrice,
+                'base_price' => $product?->price ?? 0,
+                'subtotal' => $unitPrice * $item->quantity,
                 'available_stock' => $availableStock,
                 'is_stock_insufficient' => $insufficient,
-                'product' => $item->product,
+                'product' => $product,
             ];
         });
 
@@ -53,6 +58,31 @@ class CartController extends Controller
             'total_items' => $items->sum('quantity'),
             'grand_total' => $formatted->sum('subtotal'),
             'has_warnings' => $hasWarnings,
+        ]);
+    }
+
+    public function estimateLogistics(Request $request)
+    {
+        $data = $request->validate([
+            'cart_item_ids' => ['required', 'array', 'min:1'],
+            'cart_item_ids.*' => ['integer', 'exists:cart_items,id'],
+            'destination_province' => ['nullable', 'string', 'max:80'],
+            'logistics_mode' => ['nullable', 'in:standard,instant'],
+        ]);
+
+        $items = CartItem::with('product')
+            ->where('user_id', $request->user()->id)
+            ->whereIn('id', $data['cart_item_ids'])
+            ->get();
+
+        $province = $data['destination_province'] ?? 'Jawa Barat';
+        $mode = $data['logistics_mode'] ?? 'standard';
+        $hasHeavy = $items->contains(fn ($i) => $i->product?->shipping_type === 'kargo_truk');
+        $totalWeight = $items->sum(fn ($i) => ($i->product?->weight_kg ?? 1) * $i->quantity);
+        $subtotal = $items->sum(fn ($i) => ($i->product ? $i->product->effectiveUnitPrice($i->quantity) : 0) * $i->quantity);
+
+        return response()->json([
+            'data' => LogisticsCalculator::estimate($hasHeavy ? 'kargo_truk' : 'reguler_instan', $totalWeight, $subtotal, $province, $mode),
         ]);
     }
 
@@ -150,14 +180,43 @@ class CartController extends Controller
                 ]);
             }
 
-            $createdOrders = [];
+            $voucher = ! empty($data['voucher_code'])
+                ? Voucher::where('code', strtoupper(trim($data['voucher_code'])))->first()
+                : null;
 
-            foreach ($cartItems as $item) {
+            $createdOrders = [];
+            $province = $data['destination_province'] ?? 'Jawa Barat';
+            $mode = $data['logistics_mode'] ?? 'standard';
+
+            foreach ($cartItems as $idx => $item) {
                 $product = Product::lockForUpdate()->findOrFail($item->product_id);
+                $itemSubtotal = $product->effectiveUnitPrice($item->quantity) * $item->quantity;
+                $logistics = LogisticsCalculator::estimate(
+                    $product->shipping_type ?? 'reguler_instan',
+                    ($product->weight_kg ?? 1) * $item->quantity,
+                    $itemSubtotal,
+                    $province,
+                    $mode
+                );
+                $discount = ($idx === 0 && $voucher) ? $voucher->calculateDiscount($itemSubtotal) : 0;
+
+                if (($data['payment_method'] ?? 'qris') === 'paylater_tani') {
+                    $projected = $itemSubtotal + $logistics['shipping_cost'] + $logistics['insurance_cost'] - $discount;
+                    if ($projected > ($user->paylater_limit ?? 0)) {
+                        throw ValidationException::withMessages([
+                            'payment_method' => ['Limit PayLater Tani tidak mencukupi. Silakan verifikasi KYC atau pilih metode lain.'],
+                        ]);
+                    }
+                }
+
                 $order = $this->orderService->createOrderForProduct($user, $product, $item->quantity, [
                     'shipping_address' => $shippingAddress,
                     'recipient_phone' => $data['recipient_phone'] ?? $user->phone,
                     'payment_method' => $data['payment_method'] ?? 'qris',
+                    'shipping_cost' => $logistics['shipping_cost'],
+                    'insurance_cost' => $logistics['insurance_cost'],
+                    'voucher_code' => $discount > 0 ? $voucher->code : null,
+                    'discount_amount' => $discount,
                 ]);
 
                 $createdOrders[] = $order->load(['product:id,name,category,price,unit,image', 'buyer:id,name']);

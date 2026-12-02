@@ -22,7 +22,7 @@ class OrderController extends Controller
     {
         $user = $request->user();
 
-        $query = Order::with(['product:id,user_id,name,category,price,unit,image', 'buyer:id,name,email', 'payment', 'review'])
+        $query = Order::with(['product:id,user_id,name,category,price,unit,image', 'buyer:id,name,email', 'payment', 'review', 'dispute'])
             ->latest();
 
         if (! $user->isAdmin()) {

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\LedgerEntry;
+use App\Models\Order;
 use App\Models\Withdrawal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -36,13 +37,27 @@ class SellerReportController extends Controller
         $net = (int) (clone $ledgerQuery)->sum('net_seller_amount');
         $count = (int) (clone $ledgerQuery)->count();
 
+        $heldEscrow = (int) Order::where('escrow_status', 'held')
+            ->whereIn('status', ['paid', 'shipped'])
+            ->when(! $user->isAdmin(), fn ($q) => $q->whereHas('product', fn ($pq) => $pq->where('user_id', $user->id)))
+            ->sum('total_price');
+
+        $daily = (clone $ledgerQuery)
+            ->selectRaw('DATE(created_at) as day, SUM(gross_amount) as total')
+            ->groupBy('day')
+            ->orderBy('day')
+            ->limit(7)
+            ->get();
+
         return response()->json([
             'data' => [
                 'settled_orders_count' => $count,
                 'gross_amount' => $gross,
                 'platform_fee' => $fee,
                 'net_seller_amount' => $net,
+                'held_escrow_amount' => $heldEscrow,
                 'available_balance' => $user->isAdmin() ? $net : $this->availableBalance($user->id),
+                'daily_revenue' => $daily,
             ],
         ]);
     }

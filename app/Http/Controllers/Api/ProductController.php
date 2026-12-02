@@ -38,13 +38,34 @@ class ProductController extends Controller
      */
     public function browse(Request $request)
     {
-        $query = Product::with('seller:id,name,role,avatar')
+        $query = Product::with('seller:id,name,role,avatar,store_name,store_verified')
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->withSum(['orders as sold_count' => fn ($q) => $q->where('status', '!=', 'cancelled')], 'quantity');
 
+        if (! $request->boolean('include_unapproved')) {
+            $query->where('moderation_status', 'approved');
+        }
+
         if ($request->filled('seller_id')) {
             $query->where('user_id', (int) $request->input('seller_id'));
+        }
+
+        if ($request->filled('province')) {
+            $query->where('province', $request->string('province'));
+        }
+
+        if ($request->filled('shipping_type')) {
+            $query->where('shipping_type', $request->string('shipping_type'));
+        }
+
+        if ($request->boolean('flash_sale')) {
+            $query->where('is_flash_sale', true);
+        }
+
+        if ($request->filled('min_rating')) {
+            $minRating = (float) $request->input('min_rating');
+            $query->having('reviews_avg_rating', '>=', $minRating);
         }
 
         if ($request->filled('category')) {
@@ -105,6 +126,16 @@ class ProductController extends Controller
             'unit' => $product->unit,
             'condition' => $product->condition,
             'location' => $product->location,
+            'province' => $product->province,
+            'shipping_type' => $product->shipping_type ?? 'reguler_instan',
+            'weight_kg' => $product->weight_kg ?? 1,
+            'variants' => $product->variants ?? [],
+            'wholesale_tiers' => $product->wholesale_tiers ?? [],
+            'media_gallery' => $product->media_gallery ?? [],
+            'video_url' => $product->video_url,
+            'is_flash_sale' => (bool) $product->is_flash_sale,
+            'flash_sale_end' => $product->flash_sale_end?->toIso8601String(),
+            'moderation_status' => $product->moderation_status ?? 'approved',
             'image' => $product->image,
             'average_rating' => $product->reviews_avg_rating ? round((float) $product->reviews_avg_rating, 1) : 0,
             'reviews_count' => (int) ($product->reviews_count ?? 0),
@@ -114,6 +145,8 @@ class ProductController extends Controller
                 'name' => $product->seller?->name,
                 'role' => $product->seller?->role,
                 'avatar' => $product->seller?->avatar,
+                'store_name' => $product->seller?->store_name,
+                'store_verified' => (bool) ($product->seller?->store_verified ?? false),
             ],
         ];
 
@@ -132,6 +165,21 @@ class ProductController extends Controller
 
         return response()->json([
             'data' => $query->get()->map($format),
+        ]);
+    }
+
+    public function suggest(Request $request)
+    {
+        $q = trim((string) $request->query('q', ''));
+
+        $matches = Product::where('moderation_status', 'approved')
+            ->when($q !== '', fn ($query) => $query->where('name', 'like', "%{$q}%"))
+            ->limit(6)
+            ->pluck('name');
+
+        return response()->json([
+            'suggestions' => $matches,
+            'popular' => ['Traktor Tangan', 'Beras Organik', 'Pupuk NPK', 'Pompa Irigasi', 'Cabai Merah'],
         ]);
     }
 
