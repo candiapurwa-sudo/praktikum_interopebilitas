@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\CartController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\PaymentController;
 use App\Http\Controllers\Api\ProductController;
+use App\Http\Controllers\Api\ReviewController;
 use App\Http\Controllers\Api\SellerReportController;
 use App\Http\Controllers\Api\StreamController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,7 @@ Route::middleware('throttle:auth')->group(function () {
 
 // Katalog publik (read-only), stream real-time, & webhook payment idempoten
 Route::get('catalog', [ProductController::class, 'browse']);
+Route::get('products/{id}/reviews', [ReviewController::class, 'forProduct']);
 Route::get('stream', [StreamController::class, 'events']);
 Route::get('realtime/status', [StreamController::class, 'status']);
 Route::post('webhooks/payment', [PaymentController::class, 'webhook']);
@@ -59,6 +61,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/orders', [OrderController::class, 'index']);
         Route::post('/orders/{id}/cancel', [OrderController::class, 'cancel']);
         Route::post('/orders/{id}/complete', [OrderController::class, 'complete']);
+        Route::post('/orders/{id}/review', [ReviewController::class, 'store']);
     });
 
     Route::middleware('abilities:orders:update')->group(function () {

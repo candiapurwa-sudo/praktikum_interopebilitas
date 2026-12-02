@@ -38,7 +38,9 @@ class ProductController extends Controller
      */
     public function browse(Request $request)
     {
-        $query = Product::with('seller:id,name,role,avatar');
+        $query = Product::with('seller:id,name,role,avatar')
+            ->withAvg('reviews', 'rating')
+            ->withCount('reviews');
 
         if ($request->filled('category')) {
             $query->where('category', $request->string('category'));
@@ -94,6 +96,8 @@ class ProductController extends Controller
             'condition' => $product->condition,
             'location' => $product->location,
             'image' => $product->image,
+            'average_rating' => $product->reviews_avg_rating ? round((float) $product->reviews_avg_rating, 1) : 0,
+            'reviews_count' => (int) ($product->reviews_count ?? 0),
             'date' => $product->created_at?->diffForHumans(),
             'seller' => [
                 'id' => $product->seller?->id,
