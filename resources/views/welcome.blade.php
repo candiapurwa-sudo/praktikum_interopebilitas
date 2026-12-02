@@ -544,29 +544,37 @@
     </div>
 
     <div id="productGrid" class="grid"></div>
+</div>
 
-    <section id="ordersPanel" class="orders-panel">
-        <div class="card-top">
+<!-- Riwayat Transaksi Modal -->
+<div id="ordersModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('ordersModal')">
+    <div class="modal" style="max-width:860px;">
+        <div class="modal-header">
             <h3>📜 Riwayat Transaksi</h3>
-            <button class="btn btn-sm" onclick="loadOrders()">Refresh</button>
+            <div style="display:flex; gap:8px;">
+                <button class="btn btn-sm" onclick="loadOrders()">↻ Refresh</button>
+                <button class="btn btn-sm" onclick="closeModal('ordersModal')">✕</button>
+            </div>
         </div>
-        <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Tanggal</th>
-                    <th>Produk</th>
-                    <th>Pembeli</th>
-                    <th>Jumlah</th>
-                    <th>Total</th>
-                    <th>Pembayaran</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody id="ordersBody"></tbody>
-        </table>
-    </section>
+        <div style="overflow-x:auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Tanggal</th>
+                        <th>Produk</th>
+                        <th>Pembeli</th>
+                        <th>Jumlah</th>
+                        <th>Total</th>
+                        <th>Pembayaran</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersBody"></tbody>
+            </table>
+        </div>
+    </div>
 </div>
 
 <!-- Detail Modal -->
@@ -1196,7 +1204,7 @@ async function logout() {
     localStorage.removeItem('tn_token');
     localStorage.removeItem('tn_user');
     localStorage.removeItem('tn_abilities');
-    document.getElementById('ordersPanel').classList.remove('show');
+    closeModal('ordersModal');
     syncAuthUI();
     loadProducts();
     showAlert('Berhasil keluar.');
@@ -1463,7 +1471,7 @@ async function submitPayment(e) {
         closeModal('paymentModal');
         await loadCart();
         await loadProducts();
-        if (document.getElementById('ordersPanel').classList.contains('show')) loadOrders();
+        if (document.getElementById('ordersModal').classList.contains('open')) loadOrders();
         showAlert(`Pesanan berhasil dibuat via ${method.toUpperCase()}!`);
     } catch (err) {
         showAlert(err.message, 'error');
@@ -1471,9 +1479,8 @@ async function submitPayment(e) {
 }
 
 function toggleOrders() {
-    const panel = document.getElementById('ordersPanel');
-    panel.classList.toggle('show');
-    if (panel.classList.contains('show')) loadOrders();
+    document.getElementById('ordersModal').classList.add('open');
+    loadOrders();
 }
 
 async function loadOrders() {
@@ -1691,7 +1698,7 @@ loadProducts();
         loadProducts();
         if (state.token) {
             loadCart();
-            if (document.getElementById('ordersPanel').classList.contains('show')) loadOrders();
+            if (document.getElementById('ordersModal').classList.contains('open')) loadOrders();
         }
         if (payload.message) showAlert(`⚡ Real-time: ${payload.message}`);
     }
