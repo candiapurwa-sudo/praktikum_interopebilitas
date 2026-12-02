@@ -151,7 +151,7 @@
             <option value="stock_desc">Stok Terbanyak</option>
         </select>
         <label class="check-inline"><input type="checkbox" id="filterInStock" onchange="loadProducts()"> Ready</label>
-        <button class="btn btn-sm" onclick="resetDetailFilters()">Reset</button>
+        <button class="btn btn-danger btn-sm" style="width:100%;" onclick="resetDetailFilters()">Reset Filter</button>
     </div>
 
     <div id="storeBanner" style="display:none; margin-bottom:14px; padding:10px 16px; border-radius:20px; background:rgba(34,197,94,0.22); border:1px solid rgba(134,239,172,0.5); justify-content:space-between; align-items:center;">

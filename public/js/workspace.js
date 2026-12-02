@@ -318,7 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const headerEl = document.querySelector('.sticky-header');
     if (headerEl) {
         window.addEventListener('scroll', () => {
-            headerEl.classList.toggle('is-scrolled', window.scrollY > 24);
+            headerEl.classList.toggle('is-scrolled', window.scrollY > 20);
         }, { passive: true });
     }
 
