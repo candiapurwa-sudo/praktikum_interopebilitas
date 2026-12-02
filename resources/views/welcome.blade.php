@@ -492,13 +492,11 @@
             <span class="sub">Marketplace Alat & Hasil Pertanian</span>
         </div>
         <div class="nav-actions">
-            <span id="realtimeBadge" class="pill" style="border-color:rgba(74,222,128,0.55);">🟢 Live Real-Time</span>
-            <span id="authStatus" class="pill">Mode Tamu (Read-Only)</span>
-            <button id="btnProfile" class="btn" style="display:none" onclick="openProfileModal()">👤 Profil</button>
+            <span id="authStatus" class="pill" style="cursor:default;" onclick="if(state.token) openProfileModal()" title="Klik untuk melihat/edit profil">Mode Tamu (Read-Only)</span>
             <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">🛒 Keranjang (<span id="cartCount">0</span>)</button>
             <button id="btnAddProduct" class="btn btn-primary" style="display:none" onclick="openProductModal()">+ Jual Produk</button>
             <button id="btnReports" class="btn" style="display:none" onclick="openReportsModal()">📊 Laporan &amp; Saldo</button>
-            <button id="btnOrders" class="btn" style="display:none" onclick="toggleOrders()">Pesanan Saya</button>
+            <button id="btnOrders" class="btn" style="display:none" onclick="toggleOrders()">Riwayat Transaksi</button>
             <button id="btnLogin" class="btn btn-primary" onclick="openAuthModal()">Masuk / Daftar</button>
             <button id="btnLogout" class="btn btn-danger" style="display:none" onclick="logout()">Keluar</button>
         </div>
@@ -549,13 +547,14 @@
 
     <section id="ordersPanel" class="orders-panel">
         <div class="card-top">
-            <h3>Daftar Pesanan</h3>
+            <h3>📜 Riwayat Transaksi</h3>
             <button class="btn btn-sm" onclick="loadOrders()">Refresh</button>
         </div>
         <table>
             <thead>
                 <tr>
                     <th>ID</th>
+                    <th>Tanggal</th>
                     <th>Produk</th>
                     <th>Pembeli</th>
                     <th>Jumlah</th>
@@ -969,13 +968,14 @@ function syncAuthUI() {
     const statusEl = document.getElementById('authStatus');
     if (loggedIn) {
         const av = state.user.avatar || defaultAvatar;
+        statusEl.style.cursor = 'pointer';
         statusEl.innerHTML = `<img src="${escapeHtml(av)}" class="avatar-mini" alt=""> ${escapeHtml(state.user.name)} (${escapeHtml(state.user.role)})`;
     } else {
+        statusEl.style.cursor = 'default';
         statusEl.textContent = 'Mode Tamu (Read-Only)';
     }
     document.getElementById('btnLogin').style.display = loggedIn ? 'none' : 'inline-flex';
     document.getElementById('btnLogout').style.display = loggedIn ? 'inline-flex' : 'none';
-    document.getElementById('btnProfile').style.display = loggedIn ? 'inline-flex' : 'none';
     document.getElementById('btnCart').style.display = loggedIn ? 'inline-flex' : 'none';
     document.getElementById('btnAddProduct').style.display =
         loggedIn && state.abilities.includes('products:create') ? 'inline-flex' : 'none';
@@ -1499,19 +1499,21 @@ async function loadOrders() {
                     if (o.status === 'paid') actions.push(`<button class="btn btn-sm btn-accent" onclick="shipOrder(${o.id})">Kirim (+ Resi)</button>`);
                 }
                 const resiInfo = o.tracking_number ? `<br><small style="color:var(--muted);">${escapeHtml(o.courier || '')} • ${escapeHtml(o.tracking_number)}</small>` : '';
+                const dateStr = o.created_at ? new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
                 return `
                 <tr>
                     <td>#${o.id}</td>
+                    <td style="font-size:0.78rem;color:var(--muted);">${escapeHtml(dateStr)}</td>
                     <td>${escapeHtml(o.product_name || o.product?.name || '-')}</td>
                     <td>${escapeHtml(o.buyer?.name || '-')}</td>
                     <td>${o.quantity} ${escapeHtml(o.product?.unit || '')}</td>
                     <td>${rupiah(o.total_price)}</td>
-                    <td>${escapeHtml(o.payment_method || 'qris')}</td>
+                    <td>${escapeHtml((o.payment_method || 'qris').toUpperCase())}</td>
                     <td><span class="badge badge-cond">${o.status}</span>${resiInfo}</td>
                     <td style="display:flex; gap:4px; flex-wrap:wrap;">${actions.length ? actions.join('') : '-'}</td>
                 </tr>`;
             }).join('')
-            : '<tr><td colspan="8">Belum ada pesanan.</td></tr>';
+            : '<tr><td colspan="9">Belum ada riwayat transaksi.</td></tr>';
     } catch (err) {
         showAlert(err.message, 'error');
     }
@@ -1680,7 +1682,6 @@ loadProducts();
 
 // Real-Time Fast Sync (BroadcastChannel <5ms + Non-Blocking Live Poll 800ms)
 (() => {
-    const badge = document.getElementById('realtimeBadge');
     let lastVersion = '0';
     const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('taniniaga_realtime') : null;
 
@@ -1705,7 +1706,6 @@ loadProducts();
             if (res.ok) {
                 const json = await res.json();
                 const rt = json.realtime;
-                if (badge) badge.textContent = '🟢 Live Real-Time';
                 if (rt && rt.version && rt.version !== '0') {
                     if (lastVersion === '0') {
                         lastVersion = rt.version;
@@ -1715,9 +1715,7 @@ loadProducts();
                     }
                 }
             }
-        } catch (_) {
-            if (badge) badge.textContent = '🟡 Reconnecting...';
-        }
+        } catch (_) {}
         setTimeout(checkRealtime, 800);
     }
 
