@@ -126,7 +126,8 @@ it('hanya meng-checkout barang yang dipilih lewat checkbox dan menyisakan barang
         'payment_method' => 'cod',
     ])->assertCreated()
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.total_price', 36000);
+        ->assertJsonPath('data.0.unit_price', 18000)
+        ->assertJsonPath('data.0.quantity', 2);
 
     expect($p1->fresh()->stock)->toBe(8);
     expect($p2->fresh()->stock)->toBe(5);
