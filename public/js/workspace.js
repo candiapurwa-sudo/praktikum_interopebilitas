@@ -315,6 +315,13 @@ document.addEventListener('DOMContentLoaded', () => {
     moveFilterSlider(document.querySelector('.filter-tab.active'));
     loadProducts();
 
+    const headerEl = document.querySelector('.sticky-header');
+    if (headerEl) {
+        window.addEventListener('scroll', () => {
+            headerEl.classList.toggle('is-scrolled', window.scrollY > 24);
+        }, { passive: true });
+    }
+
     setInterval(() => {
         const el = document.getElementById('flashCountdown');
         if (!el) return;
