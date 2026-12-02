@@ -452,6 +452,47 @@
             color: #111827;
             text-align: center;
         }
+        .order-tracker {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-top: 5px;
+        }
+        .track-step {
+            font-size: 0.68rem;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            color: rgba(255, 255, 255, 0.45);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .track-step.done {
+            background: rgba(34, 197, 94, 0.32);
+            color: #dcfce7;
+            border-color: rgba(134, 239, 172, 0.55);
+            font-weight: 700;
+        }
+        .track-step.current {
+            background: rgba(245, 158, 11, 0.45);
+            color: #fef3c7;
+            border-color: rgba(253, 224, 71, 0.7);
+            font-weight: 700;
+        }
+        .star-picker {
+            display: flex;
+            gap: 6px;
+            margin: 6px 0 10px;
+        }
+        .star-btn {
+            font-size: 1.5rem;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            opacity: 0.35;
+            transition: transform 0.12s ease, opacity 0.12s ease;
+        }
+        .star-btn.active { opacity: 1; transform: scale(1.1); }
 
         .orders-panel {
             margin-top: 24px;
@@ -548,13 +589,21 @@
 
 <!-- Riwayat Transaksi Modal -->
 <div id="ordersModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('ordersModal')">
-    <div class="modal" style="max-width:860px;">
+    <div class="modal" style="max-width:960px;">
         <div class="modal-header">
-            <h3>📜 Riwayat Transaksi</h3>
+            <h3>📜 Riwayat Transaksi &amp; Lacak Pesanan</h3>
             <div style="display:flex; gap:8px;">
                 <button class="btn btn-sm" onclick="loadOrders()">↻ Refresh</button>
                 <button class="btn btn-sm" onclick="closeModal('ordersModal')">✕</button>
             </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;" id="orderFilterTabs">
+            <button class="btn btn-sm btn-primary" data-status="" onclick="setOrderFilter(this, '')">Semua</button>
+            <button class="btn btn-sm" data-status="pending" onclick="setOrderFilter(this, 'pending')">⏳ Belum Dibayar</button>
+            <button class="btn btn-sm" data-status="paid" onclick="setOrderFilter(this, 'paid')">📦 Diproses</button>
+            <button class="btn btn-sm" data-status="shipped" onclick="setOrderFilter(this, 'shipped')">🚚 Dikirim</button>
+            <button class="btn btn-sm" data-status="completed" onclick="setOrderFilter(this, 'completed')">✅ Sudah Tiba</button>
+            <button class="btn btn-sm" data-status="cancelled" onclick="setOrderFilter(this, 'cancelled')">✕ Dibatalkan</button>
         </div>
         <div style="overflow-x:auto;">
             <table>
@@ -564,16 +613,44 @@
                         <th>Tanggal</th>
                         <th>Produk</th>
                         <th>Pembeli</th>
-                        <th>Jumlah</th>
                         <th>Total</th>
-                        <th>Pembayaran</th>
-                        <th>Status</th>
+                        <th>Tracking &amp; Status</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
                 <tbody id="ordersBody"></tbody>
             </table>
         </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div id="reviewModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reviewModal')">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>⭐ Beri Ulasan Produk</h3>
+            <button class="btn btn-sm" onclick="closeModal('reviewModal')">✕</button>
+        </div>
+        <form onsubmit="submitReview(event)">
+            <input type="hidden" id="revOrderId">
+            <p id="revProdName" style="font-weight:700; margin-bottom:8px;"></p>
+            <div class="form-group">
+                <label>Rating Kepuasan</label>
+                <div class="star-picker" id="starPicker">
+                    <button type="button" class="star-btn active" onclick="setRating(1)">⭐</button>
+                    <button type="button" class="star-btn active" onclick="setRating(2)">⭐</button>
+                    <button type="button" class="star-btn active" onclick="setRating(3)">⭐</button>
+                    <button type="button" class="star-btn active" onclick="setRating(4)">⭐</button>
+                    <button type="button" class="star-btn active" onclick="setRating(5)">⭐</button>
+                </div>
+                <input type="hidden" id="revRating" value="5">
+            </div>
+            <div class="form-group">
+                <label>Ulasan Anda</label>
+                <textarea id="revComment" rows="3" placeholder="Bagaimana kualitas alat atau hasil panen ini?"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">Kirim Ulasan</button>
+        </form>
     </div>
 </div>
 
@@ -909,6 +986,8 @@ const state = {
     products: [],
     cart: { data: [], total_items: 0, grand_total: 0 },
     selectedCartIds: new Set(),
+    orderStatusFilter: '',
+    orders: [],
 };
 
 const rupiah = n => 'Rp ' + Number(n).toLocaleString('id-ID');
@@ -1063,6 +1142,7 @@ function renderProducts() {
                 </div>
                 <div class="meta">
                     <span>Penjual: ${escapeHtml(p.seller?.name || '-')}</span>
+                    <span>${p.reviews_count ? `⭐ ${p.average_rating} (${p.reviews_count})` : 'Belum ada ulasan'}</span>
                 </div>
                 <div class="card-actions" onclick="event.stopPropagation()">
                     ${canBuy ? `<button class="btn btn-accent btn-sm" onclick="addToCart(${p.id})">+ Keranjang</button>` : ''}
@@ -1123,8 +1203,20 @@ async function openDetailModal(id) {
             ${canDelete ? `<button class="btn btn-danger" onclick="closeModal('detailModal'); deleteProduct(${p.id})">Hapus</button>` : ''}
             ${!state.token ? `<button class="btn btn-primary" onclick="closeModal('detailModal'); openAuthModal()">Masuk untuk Membeli</button>` : ''}
         </div>
+        <div id="detailReviews" style="margin-top:10px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.18); font-size:0.84rem;">Memuat ulasan...</div>
     `;
     document.getElementById('detailModal').classList.add('open');
+
+    try {
+        const rev = await api(`/api/products/${p.id}/reviews`);
+        const list = rev.data || [];
+        document.getElementById('detailReviews').innerHTML = list.length
+            ? `<div style="font-weight:700; margin-bottom:6px;">⭐ ${rev.average_rating} / 5 (${rev.reviews_count} ulasan)</div>` +
+              list.map(r => `<div style="padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.1);"><strong>${escapeHtml(r.user?.name || 'Pembeli')}</strong> • ${'⭐'.repeat(r.rating)}<div style="color:var(--muted);">${escapeHtml(r.comment || '')}</div></div>`).join('')
+            : '<span style="color:var(--muted);">Belum ada ulasan untuk produk ini.</span>';
+    } catch (_) {
+        document.getElementById('detailReviews').innerHTML = '';
+    }
 }
 
 function escapeHtml(str) {
@@ -1492,52 +1584,127 @@ function toggleOrders() {
     loadOrders();
 }
 
+function setOrderFilter(btn, status) {
+    state.orderStatusFilter = status;
+    document.querySelectorAll('#orderFilterTabs .btn').forEach(b => b.classList.remove('btn-primary'));
+    btn.classList.add('btn-primary');
+    renderOrdersTable();
+}
+
+function buildOrderTracker(status) {
+    if (status === 'cancelled') {
+        return '<span class="badge btn-danger">Dibatalkan</span>';
+    }
+    const steps = [
+        { k: 'pending', l: 'Belum Dibayar' },
+        { k: 'paid', l: 'Diproses' },
+        { k: 'shipped', l: 'Dikirim' },
+        { k: 'completed', l: 'Sudah Tiba' },
+    ];
+    const idx = steps.findIndex(s => s.k === status);
+    return '<div class="order-tracker">' + steps.map((s, i) => {
+        const cls = i < idx ? 'done' : (i === idx ? 'current' : '');
+        return `<span class="track-step ${cls}">${s.l}</span>`;
+    }).join('') + '</div>';
+}
+
 async function loadOrders() {
     try {
         const res = await api('/api/orders');
-        const rows = res.data || [];
-        document.getElementById('ordersBody').innerHTML = rows.length
-            ? rows.map(o => {
-                const isBuyer = state.user && state.user.id === o.buyer_id;
-                const isSellerOrAdmin = state.user && (state.user.role === 'admin' || state.user.id === o.product?.user_id);
-                const actions = [];
-                if (isBuyer && o.status === 'pending' && o.payment?.reference_id) {
-                    actions.push(`<button class="btn btn-sm btn-accent" onclick="simulateQrisPay('${escapeHtml(o.payment.reference_id)}')">Simulasi Bayar QRIS</button>`);
+        state.orders = res.data || [];
+        renderOrdersTable();
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+function renderOrdersTable() {
+    const rows = state.orderStatusFilter
+        ? state.orders.filter(o => o.status === state.orderStatusFilter)
+        : state.orders;
+
+    document.getElementById('ordersBody').innerHTML = rows.length
+        ? rows.map(o => {
+            const isBuyer = state.user && state.user.id === o.buyer_id;
+            const isSellerOrAdmin = state.user && (state.user.role === 'admin' || state.user.id === o.product?.user_id);
+            const actions = [];
+            if (isBuyer && o.status === 'pending' && o.payment?.reference_id) {
+                actions.push(`<button class="btn btn-sm btn-accent" onclick="simulateQrisPay('${escapeHtml(o.payment.reference_id)}')">Bayar QRIS</button>`);
+            }
+            if (isBuyer && o.status === 'pending') {
+                actions.push(`<button class="btn btn-sm btn-danger" onclick="cancelOrder(${o.id})">Batalkan</button>`);
+            }
+            if (isBuyer && o.status === 'shipped') {
+                actions.push(`<button class="btn btn-sm btn-primary" onclick="completeOrder(${o.id})">Sudah Tiba</button>`);
+            }
+            if (isBuyer && o.status === 'completed') {
+                if (o.review) {
+                    actions.push(`<span class="badge badge-cond">⭐ ${o.review.rating}/5</span>`);
+                } else {
+                    actions.push(`<button class="btn btn-sm btn-accent" onclick="openReviewModal(${o.id}, '${escapeHtml(o.product_name || o.product?.name || 'Produk')}')">⭐ Beri Ulasan</button>`);
                 }
-                if (isBuyer && o.status === 'pending') {
-                    actions.push(`<button class="btn btn-sm btn-danger" onclick="cancelOrder(${o.id})">Batalkan</button>`);
-                }
-                if (isBuyer && o.status === 'shipped') {
-                    actions.push(`<button class="btn btn-sm btn-primary" onclick="completeOrder(${o.id})">Pesanan Diterima</button>`);
-                }
-                if (isSellerOrAdmin && state.abilities.includes('orders:update')) {
-                    if (o.status === 'pending') actions.push(`<button class="btn btn-sm btn-primary" onclick="markPaid(${o.id})">Tandai Dibayar</button>`);
-                    if (o.status === 'paid') actions.push(`<button class="btn btn-sm btn-accent" onclick="shipOrder(${o.id})">Kirim (+ Resi)</button>`);
-                }
-                const resiInfo = o.tracking_number ? `<br><small style="color:var(--muted);">${escapeHtml(o.courier || '')} • ${escapeHtml(o.tracking_number)}</small>` : '';
-                const dateStr = o.created_at ? new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
-                const prodImg = o.product?.image || defaultProdImg;
-                const prodName = o.product_name || o.product?.name || '-';
-                const clickAttr = o.product_id ? `onclick="closeModal('ordersModal'); openDetailModal(${o.product_id})"` : '';
-                return `
-                <tr>
-                    <td>#${o.id}</td>
-                    <td style="font-size:0.78rem;color:var(--muted);">${escapeHtml(dateStr)}</td>
-                    <td>
-                        <div style="display:flex; align-items:center; gap:8px; cursor:${o.product_id ? 'pointer' : 'default'};" ${clickAttr} title="Lihat detail produk">
-                            <img src="${escapeHtml(prodImg)}" alt="" style="width:36px; height:30px; border-radius:8px; object-fit:cover; flex-shrink:0;">
-                            <span style="text-decoration:${o.product_id ? 'underline dotted rgba(255,255,255,0.45)' : 'none'};">${escapeHtml(prodName)}</span>
+            }
+            if (isSellerOrAdmin && state.abilities.includes('orders:update')) {
+                if (o.status === 'pending') actions.push(`<button class="btn btn-sm btn-primary" onclick="markPaid(${o.id})">Proses Pesanan</button>`);
+                if (o.status === 'paid') actions.push(`<button class="btn btn-sm btn-accent" onclick="shipOrder(${o.id})">Kirim (+ Resi)</button>`);
+            }
+            const resiInfo = o.tracking_number ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:3px;">📦 ${escapeHtml(o.courier || '')} • ${escapeHtml(o.tracking_number)}</div>` : '';
+            const dateStr = o.created_at ? new Date(o.created_at).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+            const prodImg = o.product?.image || defaultProdImg;
+            const prodName = o.product_name || o.product?.name || '-';
+            const clickAttr = o.product_id ? `onclick="closeModal('ordersModal'); openDetailModal(${o.product_id})"` : '';
+            return `
+            <tr>
+                <td>#${o.id}</td>
+                <td style="font-size:0.76rem;color:var(--muted);">${escapeHtml(dateStr)}</td>
+                <td>
+                    <div style="display:flex; align-items:center; gap:8px; cursor:${o.product_id ? 'pointer' : 'default'};" ${clickAttr} title="Lihat detail produk">
+                        <img src="${escapeHtml(prodImg)}" alt="" style="width:36px; height:30px; border-radius:8px; object-fit:cover; flex-shrink:0;">
+                        <div>
+                            <div style="text-decoration:${o.product_id ? 'underline dotted rgba(255,255,255,0.45)' : 'none'};">${escapeHtml(prodName)}</div>
+                            <small style="color:var(--muted);">${o.quantity} ${escapeHtml(o.product?.unit || '')} • ${escapeHtml((o.payment_method || 'qris').toUpperCase())}</small>
                         </div>
-                    </td>
-                    <td>${escapeHtml(o.buyer?.name || '-')}</td>
-                    <td>${o.quantity} ${escapeHtml(o.product?.unit || '')}</td>
-                    <td>${rupiah(o.total_price)}</td>
-                    <td>${escapeHtml((o.payment_method || 'qris').toUpperCase())}</td>
-                    <td><span class="badge badge-cond">${o.status}</span>${resiInfo}</td>
-                    <td style="display:flex; gap:4px; flex-wrap:wrap;">${actions.length ? actions.join('') : '-'}</td>
-                </tr>`;
-            }).join('')
-            : '<tr><td colspan="9">Belum ada riwayat transaksi.</td></tr>';
+                    </div>
+                </td>
+                <td>${escapeHtml(o.buyer?.name || '-')}</td>
+                <td><strong>${rupiah(o.total_price)}</strong></td>
+                <td>${buildOrderTracker(o.status)}${resiInfo}</td>
+                <td style="display:flex; gap:4px; flex-wrap:wrap;">${actions.length ? actions.join('') : '-'}</td>
+            </tr>`;
+        }).join('')
+        : '<tr><td colspan="7">Belum ada riwayat transaksi pada tahap ini.</td></tr>';
+}
+
+function openReviewModal(orderId, prodName) {
+    document.getElementById('revOrderId').value = orderId;
+    document.getElementById('revProdName').textContent = prodName;
+    document.getElementById('revComment').value = '';
+    setRating(5);
+    document.getElementById('reviewModal').classList.add('open');
+}
+
+function setRating(n) {
+    document.getElementById('revRating').value = n;
+    document.querySelectorAll('#starPicker .star-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i < n);
+    });
+}
+
+async function submitReview(e) {
+    e.preventDefault();
+    const orderId = document.getElementById('revOrderId').value;
+    try {
+        await api(`/api/orders/${orderId}/review`, {
+            method: 'POST',
+            body: JSON.stringify({
+                rating: Number(document.getElementById('revRating').value),
+                comment: document.getElementById('revComment').value,
+            }),
+        });
+        closeModal('reviewModal');
+        await loadOrders();
+        await loadProducts();
+        showAlert('Ulasan berhasil dikirim!');
     } catch (err) {
         showAlert(err.message, 'error');
     }
