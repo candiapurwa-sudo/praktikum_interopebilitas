@@ -741,15 +741,6 @@
         <div id="cartItemsList" style="margin-bottom:14px;"></div>
         <div id="cartTotalBar" style="display:flex; justify-content:space-between; font-weight:800; font-size:1.05rem; margin-bottom:14px; color:#fde68a;"></div>
         <form id="checkoutForm" onsubmit="submitCheckout(event)">
-            <div id="checkoutProfileInfo" style="font-size:0.82rem; color:var(--muted); margin-bottom:12px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16);"></div>
-            <div class="form-group">
-                <label>Metode Pembayaran</label>
-                <select id="checkoutPayment">
-                    <option value="transfer">Transfer Bank</option>
-                    <option value="cod">Bayar di Tempat (COD)</option>
-                    <option value="ewallet">E-Wallet</option>
-                </select>
-            </div>
             <button type="submit" class="btn btn-accent" style="width:100%; justify-content:center;">Checkout Sekarang</button>
         </form>
     </div>
@@ -1217,12 +1208,6 @@ async function addToCart(productId) {
 }
 
 function openCartModal() {
-    const infoEl = document.getElementById('checkoutProfileInfo');
-    if (infoEl && state.user) {
-        const addr = state.user.address ? escapeHtml(state.user.address) : '<span style="color:#fca5a5;">Belum diatur (lengkapi di Profil)</span>';
-        const phone = state.user.phone ? escapeHtml(state.user.phone) : '-';
-        infoEl.innerHTML = `📍 <strong>Kirim ke:</strong> ${addr}<br>📞 <strong>No. Telp:</strong> ${phone}`;
-    }
     loadCart();
     document.getElementById('cartModal').classList.add('open');
 }
@@ -1313,7 +1298,6 @@ async function submitCheckout(e) {
             method: 'POST',
             body: JSON.stringify({
                 cart_item_ids: selectedIds,
-                payment_method: document.getElementById('checkoutPayment').value,
             }),
         });
         closeModal('cartModal');
