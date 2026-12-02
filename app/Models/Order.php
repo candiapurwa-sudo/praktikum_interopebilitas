@@ -25,6 +25,8 @@ class Order extends Model
         'total_price',
         'status',
         'shipping_address',
+        'recipient_phone',
+        'payment_method',
     ];
 
     protected function casts(): array

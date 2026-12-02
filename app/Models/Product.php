@@ -23,12 +23,14 @@ class Product extends Model
         'user_id',
         'name',
         'category',
+        'subcategory',
         'description',
         'price',
         'stock',
         'unit',
         'condition',
         'location',
+        'image',
     ];
 
     protected function casts(): array
