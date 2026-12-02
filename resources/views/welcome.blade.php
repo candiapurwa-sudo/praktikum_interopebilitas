@@ -497,6 +497,7 @@
             <button id="btnProfile" class="btn" style="display:none" onclick="openProfileModal()">👤 Profil</button>
             <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">🛒 Keranjang (<span id="cartCount">0</span>)</button>
             <button id="btnAddProduct" class="btn btn-primary" style="display:none" onclick="openProductModal()">+ Jual Produk</button>
+            <button id="btnReports" class="btn" style="display:none" onclick="openReportsModal()">📊 Laporan &amp; Saldo</button>
             <button id="btnOrders" class="btn" style="display:none" onclick="toggleOrders()">Pesanan Saya</button>
             <button id="btnLogin" class="btn btn-primary" onclick="openAuthModal()">Masuk / Daftar</button>
             <button id="btnLogout" class="btn btn-danger" style="display:none" onclick="logout()">Keluar</button>
@@ -833,6 +834,39 @@
     </div>
 </div>
 
+<!-- Seller Reports & Withdrawal Modal -->
+<div id="reportsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reportsModal')">
+    <div class="modal" style="max-width:600px;">
+        <div class="modal-header">
+            <h3>📊 Laporan Penjualan &amp; Penarikan Dana</h3>
+            <button class="btn btn-sm" onclick="closeModal('reportsModal')">✕</button>
+        </div>
+        <div id="reportStats" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;"></div>
+        <div style="display:flex; gap:8px; margin-bottom:14px;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="downloadCsvReport()">⬇ Ekspor Laporan CSV</button>
+        </div>
+        <form onsubmit="submitWithdrawal(event)" style="padding-top:10px; border-top:1px solid rgba(255,255,255,0.18);">
+            <div style="font-weight:700; font-size:0.9rem; margin-bottom:8px;">Ajukan Penarikan Saldo</div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Jumlah (Rp)</label>
+                    <input type="number" id="wdAmount" min="10000" required placeholder="Minimal 10.000">
+                </div>
+                <div class="form-group">
+                    <label>Nama Bank / E-Wallet</label>
+                    <input type="text" id="wdBank" required placeholder="BRI / BCA / Mandiri">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>No. Rekening</label>
+                <input type="text" id="wdAccount" required placeholder="1234567890">
+            </div>
+            <button type="submit" class="btn btn-accent" style="width:100%; justify-content:center;">Ajukan Penarikan</button>
+        </form>
+        <div id="wdList" style="margin-top:14px; font-size:0.82rem;"></div>
+    </div>
+</div>
+
 <script>
 const SUBCATEGORIES = {
     '': [
@@ -945,6 +979,8 @@ function syncAuthUI() {
     document.getElementById('btnCart').style.display = loggedIn ? 'inline-flex' : 'none';
     document.getElementById('btnAddProduct').style.display =
         loggedIn && state.abilities.includes('products:create') ? 'inline-flex' : 'none';
+    document.getElementById('btnReports').style.display =
+        loggedIn && ['petani', 'admin'].includes(state.user?.role) ? 'inline-flex' : 'none';
     document.getElementById('btnOrders').style.display =
         loggedIn && state.abilities.includes('orders:read') ? 'inline-flex' : 'none';
     if (loggedIn) loadCart();
@@ -1344,6 +1380,7 @@ function renderCartModal() {
             <div style="flex:1;">
                 <div style="font-weight:600; font-size:0.9rem;">${escapeHtml(item.product?.name || '-')}</div>
                 <div style="font-size:0.8rem; color:var(--muted);">${rupiah(item.product?.price || 0)} × ${item.quantity} = <strong>${rupiah(item.subtotal)}</strong></div>
+                ${item.is_stock_insufficient ? `<div style="font-size:0.74rem; color:#fca5a5;">⚠ Stok tersisa ${item.available_stock}</div>` : ''}
             </div>
             <button type="button" class="btn btn-sm" onclick="updateCartQty(${item.id}, ${item.quantity - 1})">-</button>
             <button type="button" class="btn btn-sm" onclick="updateCartQty(${item.id}, ${item.quantity + 1})">+</button>
@@ -1410,7 +1447,7 @@ async function submitPayment(e) {
     }
     const method = document.querySelector('input[name="payMethod"]:checked')?.value || 'qris';
     try {
-        await api('/api/cart/checkout', {
+        const res = await api('/api/cart/checkout', {
             method: 'POST',
             body: JSON.stringify({
                 cart_item_ids: selectedIds,
@@ -1418,6 +1455,11 @@ async function submitPayment(e) {
                 payment_method: method,
             }),
         });
+        if (method === 'qris' && Array.isArray(res.data)) {
+            for (const ord of res.data) {
+                await api('/api/payments/qris', { method: 'POST', body: JSON.stringify({ order_id: ord.id }) }).catch(() => {});
+            }
+        }
         closeModal('paymentModal');
         await loadCart();
         await loadProducts();
@@ -1439,24 +1481,154 @@ async function loadOrders() {
         const res = await api('/api/orders');
         const rows = res.data || [];
         document.getElementById('ordersBody').innerHTML = rows.length
-            ? rows.map(o => `
+            ? rows.map(o => {
+                const isBuyer = state.user && state.user.id === o.buyer_id;
+                const isSellerOrAdmin = state.user && (state.user.role === 'admin' || state.user.id === o.product?.user_id);
+                const actions = [];
+                if (isBuyer && o.status === 'pending' && o.payment?.reference_id) {
+                    actions.push(`<button class="btn btn-sm btn-accent" onclick="simulateQrisPay('${escapeHtml(o.payment.reference_id)}')">Simulasi Bayar QRIS</button>`);
+                }
+                if (isBuyer && o.status === 'pending') {
+                    actions.push(`<button class="btn btn-sm btn-danger" onclick="cancelOrder(${o.id})">Batalkan</button>`);
+                }
+                if (isBuyer && o.status === 'shipped') {
+                    actions.push(`<button class="btn btn-sm btn-primary" onclick="completeOrder(${o.id})">Pesanan Diterima</button>`);
+                }
+                if (isSellerOrAdmin && state.abilities.includes('orders:update')) {
+                    if (o.status === 'pending') actions.push(`<button class="btn btn-sm btn-primary" onclick="markPaid(${o.id})">Tandai Dibayar</button>`);
+                    if (o.status === 'paid') actions.push(`<button class="btn btn-sm btn-accent" onclick="shipOrder(${o.id})">Kirim (+ Resi)</button>`);
+                }
+                const resiInfo = o.tracking_number ? `<br><small style="color:var(--muted);">${escapeHtml(o.courier || '')} • ${escapeHtml(o.tracking_number)}</small>` : '';
+                return `
                 <tr>
                     <td>#${o.id}</td>
-                    <td>${escapeHtml(o.product?.name || '-')}</td>
+                    <td>${escapeHtml(o.product_name || o.product?.name || '-')}</td>
                     <td>${escapeHtml(o.buyer?.name || '-')}</td>
                     <td>${o.quantity} ${escapeHtml(o.product?.unit || '')}</td>
                     <td>${rupiah(o.total_price)}</td>
-                    <td>${escapeHtml(o.payment_method || 'transfer')}</td>
-                    <td><span class="badge badge-cond">${o.status}</span></td>
-                    <td>
-                        ${state.abilities.includes('orders:update') && o.status === 'pending'
-                            ? `<button class="btn btn-sm btn-primary" onclick="markPaid(${o.id})">Tandai Dibayar</button>`
-                            : '-'}
-                    </td>
-                </tr>`).join('')
+                    <td>${escapeHtml(o.payment_method || 'qris')}</td>
+                    <td><span class="badge badge-cond">${o.status}</span>${resiInfo}</td>
+                    <td style="display:flex; gap:4px; flex-wrap:wrap;">${actions.length ? actions.join('') : '-'}</td>
+                </tr>`;
+            }).join('')
             : '<tr><td colspan="8">Belum ada pesanan.</td></tr>';
     } catch (err) {
         showAlert(err.message, 'error');
+    }
+}
+
+async function simulateQrisPay(ref) {
+    try {
+        await api('/api/webhooks/payment', {
+            method: 'POST',
+            body: JSON.stringify({ reference_id: ref, idempotency_key: `sim_${ref}_${Date.now()}`, status: 'paid' }),
+        });
+        loadOrders();
+        showAlert('Pembayaran QRIS terverifikasi via webhook!');
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+async function cancelOrder(id) {
+    if (!confirm('Batalkan pesanan ini? Stok produk akan dikembalikan.')) return;
+    try {
+        await api(`/api/orders/${id}/cancel`, { method: 'POST' });
+        loadOrders();
+        loadProducts();
+        showAlert('Pesanan dibatalkan & stok dikembalikan.');
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+async function completeOrder(id) {
+    try {
+        await api(`/api/orders/${id}/complete`, { method: 'POST' });
+        loadOrders();
+        showAlert('Pesanan selesai diterima!');
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+async function shipOrder(id) {
+    const courier = prompt('Nama Kurir (contoh: JNE / J&T / Kargo Tani):', 'JNE Cargo');
+    if (!courier) return;
+    const tracking = prompt('Nomor Resi Pengiriman:', 'TN-' + Math.floor(100000 + Math.random() * 900000));
+    if (!tracking) return;
+    try {
+        await api(`/api/orders/${id}/status`, {
+            method: 'PATCH',
+            body: JSON.stringify({ status: 'shipped', courier, tracking_number: tracking }),
+        });
+        loadOrders();
+        showAlert('Pesanan dikirim dengan resi ' + tracking);
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+async function openReportsModal() {
+    document.getElementById('reportsModal').classList.add('open');
+    await loadReportsData();
+}
+
+async function loadReportsData() {
+    try {
+        const [rep, wd] = await Promise.all([api('/api/seller/reports'), api('/api/withdrawals')]);
+        const d = rep.data;
+        document.getElementById('reportStats').innerHTML = `
+            <div class="pay-option"><div><div style="font-size:0.75rem;color:var(--muted);">Omzet Bruto</div><strong>${rupiah(d.gross_amount)}</strong></div></div>
+            <div class="pay-option"><div><div style="font-size:0.75rem;color:var(--muted);">Komisi Platform</div><strong>${rupiah(d.platform_fee)}</strong></div></div>
+            <div class="pay-option"><div><div style="font-size:0.75rem;color:var(--muted);">Pendapatan Bersih</div><strong>${rupiah(d.net_seller_amount)}</strong></div></div>
+            <div class="pay-option"><div><div style="font-size:0.75rem;color:var(--muted);">Saldo Tersedia</div><strong style="color:#4ade80;">${rupiah(d.available_balance)}</strong></div></div>
+        `;
+        const rows = wd.data || [];
+        document.getElementById('wdList').innerHTML = rows.length
+            ? '<strong>Riwayat Penarikan:</strong>' + rows.map(w => `
+                <div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.12);">
+                    <span>${escapeHtml(w.bank_name)} (${escapeHtml(w.account_number)}) — <strong>${rupiah(w.amount)}</strong></span>
+                    <span class="badge badge-cond">${w.status}</span>
+                </div>`).join('')
+            : '<span style="color:var(--muted);">Belum ada riwayat penarikan dana.</span>';
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+async function submitWithdrawal(e) {
+    e.preventDefault();
+    try {
+        await api('/api/withdrawals', {
+            method: 'POST',
+            body: JSON.stringify({
+                amount: Number(document.getElementById('wdAmount').value),
+                bank_name: document.getElementById('wdBank').value,
+                account_number: document.getElementById('wdAccount').value,
+            }),
+        });
+        await loadReportsData();
+        showAlert('Pengajuan penarikan dana berhasil dikirim!');
+    } catch (err) {
+        showAlert(err.message, 'error');
+    }
+}
+
+async function downloadCsvReport() {
+    try {
+        const res = await fetch('/api/seller/reports/export', {
+            headers: { 'Authorization': `Bearer ${state.token}` },
+        });
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'laporan-penjualan-taniniaga.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+    } catch (err) {
+        showAlert('Gagal mengunduh CSV.', 'error');
     }
 }
 
