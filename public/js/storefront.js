@@ -99,7 +99,9 @@ window.loadProducts = async function (forceApi = true) {
             TaniState.apiProducts = res.data || [];
         }
         if (!TaniState.proceduralProducts && typeof generateProceduralCatalog === 'function') {
-            TaniState.proceduralProducts = generateProceduralCatalog();
+            const agro = generateProceduralCatalog();
+            const plantation = typeof generatePlantationCatalog === 'function' ? generatePlantationCatalog() : [];
+            TaniState.proceduralProducts = [...agro, ...plantation];
         }
 
         const muts = getCatalogMutations();
@@ -209,7 +211,11 @@ window.renderProducts = function () {
     }
 
     grid.innerHTML = TaniState.products.map(p => {
-        const isAlat = p.category === 'alat_pertanian';
+        const isAlat = p.category === 'alat_pertanian' || p.category === 'alat_perkebunan';
+        const catLabel = p.category === 'alat_perkebunan' ? 'Alat Kebun' : (p.category === 'hasil_perkebunan' ? 'Hasil Kebun' : (isAlat ? 'Alat Tani' : 'Hasil Panen'));
+        const shipBadge = p.shipping_type === 'dump_fuso'
+            ? '🚛 Dump/Fuso'
+            : (p.shipping_type === 'kargo_udara' ? '✈️ Kargo Udara' : (p.shipping_type === 'kargo_truk' ? '🚛 Kargo' : '⚡ Instan'));
         const canManage = TaniState.user && (TaniState.user.role === 'admin' || TaniState.user.id === p.user_id);
         const canEdit = canManage && TaniState.abilities.includes('products:update');
         const canDelete = canManage && TaniState.abilities.includes('products:delete');
@@ -224,11 +230,11 @@ window.renderProducts = function () {
                 ${canBuy ? `<button class="btn btn-primary btn-sm quick-add-btn" onclick="event.stopPropagation(); addToCart(${p.id})">+ Keranjang</button>` : ''}
             </div>
             <div class="card-top">
-                <span class="badge ${isAlat ? 'badge-alat' : 'badge-hasil'}">${isAlat ? 'Alat Tani' : 'Hasil Panen'}</span>
+                <span class="badge ${isAlat ? 'badge-alat' : 'badge-hasil'}">${catLabel}</span>
                 <div style="display:flex; gap:4px; flex-wrap:wrap;">
                     ${p.is_flash_sale ? `<span class="badge badge-amber">⚡ FLASH</span>` : ''}
                     ${hasDisc ? `<span class="badge btn-danger tabular">-${p.discount_percent}%</span>` : ''}
-                    ${p.shipping_type === 'kargo_truk' ? `<span class="badge badge-cond">🚛 Kargo</span>` : `<span class="badge badge-cond">⚡ Instan</span>`}
+                    <span class="badge badge-cond">${shipBadge}</span>
                 </div>
             </div>
             <h3>${escapeHtml(p.name)}</h3>

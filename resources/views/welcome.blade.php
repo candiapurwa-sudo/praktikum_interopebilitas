@@ -96,6 +96,8 @@
         <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'benih', this)">🌱 Benih</button>
         <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'beras_palawija', this)">🍚 Beras &amp; Palawija</button>
         <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'hortikultura', this)">🌶️ Hortikultura</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_perkebunan', '', this)">🌴 Hasil Perkebunan</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_perkebunan', '', this)">🪓 Alat Perkebunan</button>
     </nav>
 
     <!-- Continuous Rightward New Arrival Promo Ticker -->
@@ -145,6 +147,13 @@
             <option value="benih">Benih</option>
             <option value="beras_palawija">Beras &amp; Palawija</option>
             <option value="hortikultura">Hortikultura</option>
+            <option value="sawit_karet">Sawit &amp; Karet</option>
+            <option value="kopi_kakao">Kopi &amp; Kakao</option>
+            <option value="teh_tebu_tembakau">Teh, Tebu &amp; Tembakau</option>
+            <option value="kelapa_rempah">Kelapa &amp; Rempah</option>
+            <option value="alat_panen_kebun">Alat Panen Kebun</option>
+            <option value="mesin_pascapanen">Mesin Pascapanen</option>
+            <option value="pemeliharaan_kebun">Pemeliharaan Lahan</option>
         </select>
         <select id="filterProvince" onchange="loadProducts()">
             <option value="">Provinsi</option>
@@ -155,6 +164,13 @@
             <option value="Aceh">Aceh</option>
             <option value="Lampung">Lampung</option>
             <option value="Sumatera Utara">Sumatera Utara</option>
+            <option value="Sumatera Selatan">Sumatera Selatan</option>
+            <option value="Riau">Riau</option>
+            <option value="Jambi">Jambi</option>
+            <option value="Kalimantan Barat">Kalimantan Barat</option>
+            <option value="Kalimantan Tengah">Kalimantan Tengah</option>
+            <option value="Kalimantan Timur">Kalimantan Timur</option>
+            <option value="Sulawesi Tengah">Sulawesi Tengah</option>
             <option value="Sulawesi Selatan">Sulawesi Selatan</option>
         </select>
         <select id="filterCondition" onchange="loadProducts()">
@@ -167,6 +183,8 @@
         <select id="filterShipping" onchange="loadProducts()">
             <option value="">Pengiriman</option>
             <option value="kargo_truk">🚛 Kargo Truk</option>
+            <option value="dump_fuso">🚛 Armada Dump / Fuso</option>
+            <option value="kargo_udara">✈️ Kargo Udara Kedap Lembap</option>
             <option value="reguler_instan">⚡ Reguler / Instan</option>
         </select>
         <select id="filterRating" onchange="loadProducts()">
@@ -198,6 +216,7 @@
 
 <script src="/js/api.js"></script>
 <script src="/js/catalogSeeder.js"></script>
+<script src="/js/plantationSeeder.js"></script>
 <script src="/js/shelf_life.js"></script>
 <script src="/js/liquid_lens.js"></script>
 <script src="/js/storefront.js"></script>
