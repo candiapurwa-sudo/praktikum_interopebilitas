@@ -332,6 +332,26 @@ flowchart LR
 - **Endpoint yang Dipanggil:** `GET /api/catalog?category=hasil_pertanian` (atau `/api/products?category=hasil_pertanian`), menampilkan hanya produk kategori `hasil_pertanian` (*Beras Pandan Wangi Organik*, *Jagung Pipil Kering Kualitas Super*, dan *Cabai Merah Keriting Panen Pagi*).
 - **Informasi Kartu:** Setiap kartu menampilkan badge hijau `HASIL PERTANIAN`, badge kondisi panen (`SEGAR` atau `OLAHAN`), harga per `kg`, jumlah stok, lokasi kebun/daerah, serta siap dipesan oleh pembeli yang sudah login dengan ability `orders:create`.
 
+#### 4. Storefront Enterprise: Running Ticker, Hero Carousel & Filter Lanjutan
+![Storefront TaniNiaga](docs/screenshots/taniniaga-storefront.jpg)
+
+**Penjelasan Gambar 4:**
+- **Navigasi & Kategori Terpadu:** Sticky header dengan tombol **Masuk / Daftar** dan **Burger Menu**, diikuti 10 pill kategori (*Semua, Alat Berat, Mesin Panen, Irigasi, Pupuk & Pestisida, Benih, Beras & Palawija, Hortikultura, Hasil Perkebunan, Alat Perkebunan*).
+- **Rightward Promo Ticker & Hero Carousel:** Pita pengumuman produk terbaru berjalan ke kanan (*infinite marquee*) dengan pause saat hover, serta Hero Carousel yang bergeser ke kanan setiap `4.5 detik` berdampingan dengan widget **Flash Sale Panen Raya**.
+- **Filter Bar Lanjutan:** 6 dropdown filter (*Subkategori, Provinsi, Kondisi, Pengiriman, Rating, Urutkan*), input *Harga Min/Max*, pill *Stok Ready*, dan *Reset Filter* sejajar dalam satu baris fleksibel.
+
+#### 5. Burger Menu Akun & Workspace (Pembeli / Petani / Admin)
+![Burger Menu TaniNiaga](docs/screenshots/taniniaga-menu.jpg)
+
+**Penjelasan Gambar 5:**
+- Seluruh aksi akun (*Profil & KYC, Keranjang, Favorit, Chat & RFQ, Riwayat Pesanan, Seller Center, Super Admin, Keluar*) diringkas ke dalam dropdown **Burger Menu** bergaya *Dark Obsidian Crystal Glass* sehingga header tetap bersih dan kontras.
+
+#### 6. Katalog Multi-Sektor 2.000+ Produk & Kartu 4:3
+![Katalog TaniNiaga](docs/screenshots/taniniaga-catalog.jpg)
+
+**Penjelasan Gambar 6:**
+- Kartu produk rasio `4:3` menampilkan badge kategori, metode logistik (*Kargo, Dump/Fuso, Kargo Udara, Cold Chain, Peti Kayu Bibit*), harga `tabular-nums`, stok & jumlah terjual, toko terverifikasi (`OFFICIAL`), serta rating ulasan.
+
 ---
 
 ## 5. Panduan Instalasi & Eksekusi
@@ -348,10 +368,10 @@ composer install
 cp .env.example .env
 php artisan key:generate
 
-# 4. Jalankan migrasi dan seeder (akun demo + 6 produk awal)
+# 4. Jalankan migrasi dan seeder (akun demo + 16 produk DB + 2.000 katalog prosedural)
 php artisan migrate:fresh --seed
 
-# 5. Jalankan seluruh unit test & integration test
+# 5. Jalankan seluruh unit test & integration test (59 tests, 227 assertions)
 php artisan test
 
 # 6. Jalankan server lokal untuk membuka Web UI
