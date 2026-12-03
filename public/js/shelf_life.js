@@ -88,7 +88,7 @@
         } catch (_) {}
 
         if (!items.length && Array.isArray(TaniState.allCatalogProducts)) {
-            items = TaniState.allCatalogProducts.filter(p => (p.category === 'hasil_pertanian' || p.category === 'hasil_perkebunan') && p.expiry_date).slice(0, 14);
+            items = TaniState.allCatalogProducts.filter(p => ['hasil_pertanian', 'hasil_perkebunan', 'buah_buahan'].includes(p.category) && p.expiry_date).slice(0, 16);
         }
         trackedBatches = items;
         renderShelfLifeTracker();

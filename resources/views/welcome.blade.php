@@ -82,6 +82,8 @@
         <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'hortikultura', this)">Hortikultura</button>
         <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_perkebunan', '', this)">Hasil Perkebunan</button>
         <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_perkebunan', '', this)">Alat Perkebunan</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('buah_buahan', '', this)">Buah-Buahan</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('benih_bibit', '', this)">Benih &amp; Bibit</button>
     </nav>
 
     <!-- Continuous Rightward New Arrival Promo Ticker -->
@@ -138,6 +140,12 @@
             <option value="alat_panen_kebun">Alat Panen Kebun</option>
             <option value="mesin_pascapanen">Mesin Pascapanen</option>
             <option value="pemeliharaan_kebun">Pemeliharaan Lahan</option>
+            <option value="buah_tropis">Buah Tropis Unggulan</option>
+            <option value="pisang_pepaya_nanas">Pisang, Pepaya &amp; Nanas</option>
+            <option value="jeruk_melon_semangka">Jeruk, Melon &amp; Semangka</option>
+            <option value="buah_dataran_tinggi">Buah Dataran Tinggi</option>
+            <option value="benih_sayuran">Benih Sayuran F1</option>
+            <option value="bibit_buah">Bibit Buah Vegetatif</option>
         </select>
         <select id="filterProvince" onchange="loadProducts()">
             <option value="">Provinsi</option>
@@ -169,6 +177,9 @@
             <option value="kargo_truk">Kargo Truk</option>
             <option value="dump_fuso">Armada Dump / Fuso</option>
             <option value="kargo_udara">Kargo Udara Kedap Lembap</option>
+            <option value="cold_chain">Cold Chain Instan / Same-Day</option>
+            <option value="kargo_pendingin">Kargo Truk Pendingin (&gt;100kg)</option>
+            <option value="peti_kayu_bibit">Peti Kayu Pelindung Bibit</option>
             <option value="reguler_instan">Reguler / Instan</option>
         </select>
         <select id="filterRating" onchange="loadProducts()">
@@ -202,6 +213,8 @@
 <script src="/js/icons.js"></script>
 <script src="/js/catalogSeeder.js"></script>
 <script src="/js/plantationSeeder.js"></script>
+<script src="/js/fruitCatalogSeeder.js"></script>
+<script src="/js/seedAndSaplingSeeder.js"></script>
 <script src="/js/shelf_life.js"></script>
 <script src="/js/storefront.js"></script>
 <script src="/js/cart-checkout.js"></script>

@@ -101,7 +101,9 @@ window.loadProducts = async function (forceApi = true) {
         if (!TaniState.proceduralProducts && typeof generateProceduralCatalog === 'function') {
             const agro = generateProceduralCatalog();
             const plantation = typeof generatePlantationCatalog === 'function' ? generatePlantationCatalog() : [];
-            TaniState.proceduralProducts = [...agro, ...plantation];
+            const fruits = typeof generateFruitCatalog === 'function' ? generateFruitCatalog() : [];
+            const seeds = typeof generateSeedAndSaplingCatalog === 'function' ? generateSeedAndSaplingCatalog() : [];
+            TaniState.proceduralProducts = [...agro, ...plantation, ...fruits, ...seeds];
         }
 
         const muts = getCatalogMutations();
@@ -212,10 +214,24 @@ window.renderProducts = function () {
 
     grid.innerHTML = TaniState.products.map(p => {
         const isAlat = p.category === 'alat_pertanian' || p.category === 'alat_perkebunan';
-        const catLabel = p.category === 'alat_perkebunan' ? 'Alat Kebun' : (p.category === 'hasil_perkebunan' ? 'Hasil Kebun' : (isAlat ? 'Alat Tani' : 'Hasil Panen'));
-        const shipBadge = p.shipping_type === 'dump_fuso'
-            ? `${TaniIcons.truck()} Dump/Fuso`
-            : (p.shipping_type === 'kargo_udara' ? 'Kargo Udara' : (p.shipping_type === 'kargo_truk' ? `${TaniIcons.truck()} Kargo` : `${TaniIcons.bolt()} Instan`));
+        const catMap = {
+            alat_pertanian: 'Alat Tani',
+            hasil_pertanian: 'Hasil Panen',
+            alat_perkebunan: 'Alat Kebun',
+            hasil_perkebunan: 'Hasil Kebun',
+            buah_buahan: 'Buah Segar',
+            benih_bibit: 'Benih & Bibit',
+        };
+        const catLabel = catMap[p.category] || 'Produk';
+        const shipMap = {
+            dump_fuso: `${TaniIcons.truck()} Dump/Fuso`,
+            kargo_udara: 'Kargo Udara',
+            kargo_truk: `${TaniIcons.truck()} Kargo`,
+            cold_chain: `${TaniIcons.bolt()} Cold Chain`,
+            kargo_pendingin: `${TaniIcons.truck()} Truk Pendingin`,
+            peti_kayu_bibit: 'Peti Kayu Bibit',
+        };
+        const shipBadge = shipMap[p.shipping_type] || `${TaniIcons.bolt()} Instan`;
         const canManage = TaniState.user && (TaniState.user.role === 'admin' || TaniState.user.id === p.user_id);
         const canEdit = canManage && TaniState.abilities.includes('products:update');
         const canDelete = canManage && TaniState.abilities.includes('products:delete');
