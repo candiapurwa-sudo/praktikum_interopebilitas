@@ -383,8 +383,8 @@ input, select, textarea { width: 100%; padding: 8px 12px; border: 1px solid var(
     position: relative;
     background: rgba(0, 0, 0, 0.25);
 }
-.card-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
-.card:hover .card-img { transform: scale(1.05); }
+.card-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.3s ease; }
+.card:hover .card-img { transform: scale(1.04); }
 
 .quick-add-btn {
     position: absolute;
@@ -807,96 +807,6 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.08); }
     0%, 100% { opacity: 1; }
     50% { opacity: 0.55; }
 }
-
-/* Interactive Magnifying Liquid Lens */
-.lens-toggle-btn {
-    padding: 3px 10px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.24);
-    background: rgba(10, 16, 13, 0.72);
-    color: rgba(255, 255, 255, 0.78);
-    font-size: 0.7rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-.lens-toggle-btn.is-active {
-    background: rgba(16, 185, 129, 0.28);
-    border-color: rgba(16, 185, 129, 0.75);
-    color: #FFFFFF;
-}
-.liquid-cursor-lens {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 120px;
-    height: 120px;
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0;
-    overflow: hidden;
-    will-change: transform, opacity;
-    border: 1px solid rgba(255, 255, 255, 0.45);
-    background: rgba(255, 255, 255, 0.03);
-    backdrop-filter: blur(1px) contrast(108%) brightness(106%) saturate(125%);
-    -webkit-backdrop-filter: blur(1px) contrast(108%) brightness(106%) saturate(125%);
-    box-shadow: inset 2px 3px 4px rgba(255, 255, 255, 0.75), inset -2px -2px 5px rgba(255, 255, 255, 0.2), 0 10px 25px rgba(0, 0, 0, 0.35);
-    transition: opacity 0.18s ease;
-}
-.liquid-cursor-lens::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    pointer-events: none;
-    backdrop-filter: url(#magnifying-liquid-lens);
-    -webkit-backdrop-filter: url(#magnifying-liquid-lens);
-    mask-image: radial-gradient(circle, transparent 74%, #000 77%);
-    -webkit-mask-image: radial-gradient(circle, transparent 74%, #000 77%);
-}
-.liquid-cursor-lens.is-visible { opacity: 1; }
-.lens-magnify-layer {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background-repeat: no-repeat;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-}
-.lens-crosshair {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 12px;
-    height: 12px;
-    transform: translate(-50%, -50%);
-    pointer-events: none;
-}
-.lens-crosshair::before,
-.lens-crosshair::after {
-    content: "";
-    position: absolute;
-    background: rgba(255, 255, 255, 0.65);
-}
-.lens-crosshair::before { left: 50%; top: 0; width: 1px; height: 100%; transform: translateX(-50%); }
-.lens-crosshair::after { top: 50%; left: 0; height: 1px; width: 100%; transform: translateY(-50%); }
-.lens-micro-label {
-    position: absolute;
-    left: 50%;
-    bottom: 8px;
-    transform: translateX(-50%);
-    font-size: 0.56rem;
-    font-weight: 800;
-    letter-spacing: 0.05em;
-    color: #FFFFFF;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-    background: rgba(10, 16, 13, 0.72);
-    padding: 1px 6px;
-    border-radius: 999px;
-    white-space: nowrap;
-}
-.lens-micro-label:empty { display: none; }
 
 @media (max-width: 860px) {
     .hero-grid, .checkout-split { grid-template-columns: 1fr; }

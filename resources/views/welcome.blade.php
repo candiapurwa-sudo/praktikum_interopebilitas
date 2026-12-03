@@ -21,20 +21,6 @@
     </defs>
 </svg>
 
-<svg id="cursor-liquid-lens-engine" width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
-    <defs>
-        <filter id="magnifying-liquid-lens" x="-5%" y="-5%" width="110%" height="110%">
-            <feImage result="lensMap" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><radialGradient id='g' cx='50%25' cy='50%25' r='50%25'><stop offset='0%25' stop-color='%23808000'/><stop offset='75%25' stop-color='%23808000'/><stop offset='92%25' stop-color='%239c9c00'/><stop offset='100%25' stop-color='%23b86800'/></radialGradient></defs><circle cx='60' cy='60' r='60' fill='url(%23g)'/></svg>"/>
-            <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="9" xChannelSelector="R" yChannelSelector="G"/>
-        </filter>
-    </defs>
-</svg>
-<div id="liquidCursorLens" class="liquid-cursor-lens" aria-hidden="true">
-    <div id="lensMagnifyLayer" class="lens-magnify-layer"></div>
-    <div class="lens-crosshair"></div>
-    <span id="lensMicroLabel" class="lens-micro-label"></span>
-</div>
-
 <div class="liquid-shell liquid-glass-surface" id="liquidShell">
     <header class="sticky-header liquid-glass-surface">
         <div class="utility-bar">
@@ -43,7 +29,6 @@
                 <span style="cursor:pointer;" onclick="showAlert('Pusat Bantuan: Hubungi support@taniniaga.id')">Pusat Bantuan</span>
                 <span style="cursor:pointer;" onclick="showAlert('Aplikasi Mobile TaniNiaga segera hadir di Android & iOS')">Unduh Aplikasi</span>
             </div>
-            <button type="button" id="lensToggleBtn" class="lens-toggle-btn" onclick="toggleLiquidLens()">🔍 Mode Lensa Cair: ON</button>
         </div>
 
         <div class="main-nav">
@@ -217,7 +202,6 @@
 <script src="/js/catalogSeeder.js"></script>
 <script src="/js/plantationSeeder.js"></script>
 <script src="/js/shelf_life.js"></script>
-<script src="/js/liquid_lens.js"></script>
 <script src="/js/storefront.js"></script>
 <script src="/js/cart-checkout.js"></script>
 <script src="/js/workspace.js"></script>
