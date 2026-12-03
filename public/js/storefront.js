@@ -48,64 +48,157 @@ window.handleSearchInput = function (val) {
     clearTimeout(suggestTimer);
     suggestTimer = setTimeout(async () => {
         const box = document.getElementById('autocompleteBox');
-        if (!box) return;
-        try {
-            const res = await api(`/api/catalog/suggest?q=${encodeURIComponent(val)}`);
-            const list = [...new Set([...(res.suggestions || []), ...(val ? [] : (res.popular || []))])];
-            box.innerHTML = list.map(s => `<div class="autocomplete-item" onclick="pickSuggestion('${escapeHtml(s)}')">🔍 ${escapeHtml(s)}</div>`).join('');
-            box.classList.toggle('open', list.length > 0 && document.activeElement === document.getElementById('searchInput'));
-        } catch (_) {}
-    }, 180);
+        if (box) {
+            try {
+                const res = await api(`/api/catalog/suggest?q=${encodeURIComponent(val)}`);
+                const list = [...new Set([...(res.suggestions || []), ...(val ? [] : (res.popular || []))])];
+                box.innerHTML = list.map(s => `<div class="autocomplete-item" onclick="pickSuggestion('${escapeHtml(s)}')">🔍 ${escapeHtml(s)}</div>`).join('');
+                box.classList.toggle('open', list.length > 0 && document.activeElement === document.getElementById('searchInput'));
+            } catch (_) {}
+        }
+        TaniState.currentPage = 1;
+        loadProducts(false);
+    }, 200);
 };
 
 window.pickSuggestion = function (text) {
     document.getElementById('searchInput').value = text;
     document.getElementById('autocompleteBox').classList.remove('open');
-    loadProducts();
+    TaniState.currentPage = 1;
+    loadProducts(false);
 };
 
-window.loadProducts = async function () {
-    const params = new URLSearchParams();
-    if (TaniState.category) params.set('category', TaniState.category);
+window.getCatalogMutations = function () {
+    try { return JSON.parse(localStorage.getItem('taniniaga_catalog_mutations') || '{}'); } catch (_) { return {}; }
+};
+
+window.saveCatalogMutation = function (id, patch) {
+    const muts = getCatalogMutations();
+    muts[id] = { ...(muts[id] || {}), ...patch };
+    localStorage.setItem('taniniaga_catalog_mutations', JSON.stringify(muts));
+};
+
+window.loadProducts = async function (forceApi = true) {
     const sub = document.getElementById('filterSubcategory')?.value || TaniState.subcategory;
     const prov = document.getElementById('filterProvince')?.value;
     const cond = document.getElementById('filterCondition')?.value;
     const ship = document.getElementById('filterShipping')?.value;
-    const minP = document.getElementById('filterMinPrice')?.value;
-    const maxP = document.getElementById('filterMaxPrice')?.value;
-    const minR = document.getElementById('filterRating')?.value;
-    const sort = document.getElementById('filterSort')?.value;
+    const minP = Number(document.getElementById('filterMinPrice')?.value || 0);
+    const maxP = Number(document.getElementById('filterMaxPrice')?.value || 0);
+    const minR = Number(document.getElementById('filterRating')?.value || 0);
+    const sort = document.getElementById('filterSort')?.value || 'latest';
     const inStock = document.getElementById('filterInStock')?.checked;
-    const search = document.getElementById('searchInput')?.value.trim();
-
-    if (sub) params.set('subcategory', sub);
-    if (prov) params.set('province', prov);
-    if (cond) params.set('condition', cond);
-    if (ship) params.set('shipping_type', ship);
-    if (minP) params.set('min_price', minP);
-    if (maxP) params.set('max_price', maxP);
-    if (minR) params.set('min_rating', minR);
-    if (sort) params.set('sort', sort);
-    if (inStock) params.set('in_stock', '1');
-    if (TaniState.flashSaleOnly) params.set('flash_sale', '1');
-    if (search) params.set('search', search);
-    if (TaniState.sellerFilter) params.set('seller_id', TaniState.sellerFilter.id);
-
-    const endpoint = TaniState.token && TaniState.abilities.includes('products:read')
-        ? `/api/products?${params}`
-        : `/api/catalog?${params}`;
+    const search = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
 
     try {
-        const res = await api(endpoint);
-        TaniState.products = res.data || [];
+        if (forceApi || !TaniState.apiProducts) {
+            const endpoint = TaniState.token && TaniState.abilities.includes('products:read')
+                ? '/api/products'
+                : '/api/catalog';
+            const res = await api(endpoint);
+            TaniState.apiProducts = res.data || [];
+        }
+        if (!TaniState.proceduralProducts && typeof generateProceduralCatalog === 'function') {
+            TaniState.proceduralProducts = generateProceduralCatalog();
+        }
+
+        const muts = getCatalogMutations();
+        const nowMs = Date.now();
+        const merged = [...(TaniState.apiProducts || []), ...(TaniState.proceduralProducts || [])]
+            .map(p => (muts[p.id] ? { ...p, ...muts[p.id] } : p))
+            .filter(p => !p.deleted && (!p.expiry_date || new Date(p.expiry_date).getTime() > nowMs));
+
+        TaniState.allCatalogProducts = merged;
+
+        let filtered = merged.filter(p => {
+            if (TaniState.category && p.category !== TaniState.category) return false;
+            if (sub && p.subcategory !== sub) return false;
+            if (prov && p.province !== prov) return false;
+            if (cond && p.condition !== cond) return false;
+            if (ship && p.shipping_type !== ship) return false;
+            if (minP > 0 && p.price < minP) return false;
+            if (maxP > 0 && p.price > maxP) return false;
+            if (minR > 0 && (p.average_rating || 0) < minR) return false;
+            if (inStock && p.stock <= 0) return false;
+            if (TaniState.flashSaleOnly && !p.is_flash_sale) return false;
+            if (TaniState.sellerFilter && Number(p.seller?.id || p.user_id) !== Number(TaniState.sellerFilter.id)) return false;
+            if (search && !`${p.name} ${p.description || ''} ${p.sku || ''} ${p.location || ''}`.toLowerCase().includes(search)) return false;
+            return true;
+        });
+
+        filtered.sort((a, b) => {
+            if (sort === 'price_asc') return a.price - b.price;
+            if (sort === 'price_desc') return b.price - a.price;
+            if (sort === 'stock_desc') return b.stock - a.stock;
+            return b.id - a.id;
+        });
+
+        TaniState.filteredProducts = filtered;
+        TaniState.pageSize = TaniState.pageSize || 24;
+        const totalPages = Math.max(1, Math.ceil(filtered.length / TaniState.pageSize));
+        TaniState.currentPage = Math.min(Math.max(1, TaniState.currentPage || 1), totalPages);
+        const start = (TaniState.currentPage - 1) * TaniState.pageSize;
+        TaniState.products = filtered.slice(start, start + TaniState.pageSize);
+
         renderProducts();
-        if (!TaniState.latestArrivals?.length && (!sort || sort === 'latest') && !search && !TaniState.category && !TaniState.subcategory && !TaniState.flashSaleOnly) {
-            TaniState.latestArrivals = [...TaniState.products].sort((a, b) => b.id - a.id).slice(0, 6);
+        renderCatalogPagination();
+
+        if (!TaniState.latestArrivals?.length) {
+            TaniState.latestArrivals = [...merged].sort((a, b) => b.id - a.id).slice(0, 6);
             renderNewArrivalShowcase();
         }
     } catch (e) {
         showAlert(e.message, 'error');
     }
+};
+
+window.setPageSize = function (size) {
+    TaniState.pageSize = Number(size) || 24;
+    TaniState.currentPage = 1;
+    loadProducts(false);
+};
+
+window.goToCatalogPage = function (page) {
+    TaniState.currentPage = page;
+    loadProducts(false);
+    document.getElementById('productGrid')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
+window.renderCatalogPagination = function () {
+    const el = document.getElementById('catalogPagination');
+    if (!el) return;
+    const total = (TaniState.filteredProducts || []).length;
+    const size = TaniState.pageSize || 24;
+    const page = TaniState.currentPage || 1;
+    const totalPages = Math.max(1, Math.ceil(total / size));
+    const start = total ? (page - 1) * size + 1 : 0;
+    const end = Math.min(total, page * size);
+
+    const pages = [];
+    for (let i = 1; i <= totalPages; i++) {
+        if (i === 1 || i === totalPages || Math.abs(i - page) <= 2) {
+            pages.push(i);
+        } else if (pages[pages.length - 1] !== '...') {
+            pages.push('...');
+        }
+    }
+
+    el.innerHTML = `
+        <div class="tabular" style="font-size:0.82rem; color:var(--muted);">Menampilkan <strong>${start}–${end}</strong> dari <strong>${total}</strong> produk</div>
+        <div class="pagination-pages">
+            <button type="button" class="btn btn-sm" ${page <= 1 ? 'disabled' : ''} onclick="goToCatalogPage(${page - 1})">‹</button>
+            ${pages.map(p => p === '...' ? '<span style="color:var(--muted);padding:0 4px;">...</span>' : `<button type="button" class="btn btn-sm ${p === page ? 'active-page' : ''}" onclick="goToCatalogPage(${p})">${p}</button>`).join('')}
+            <button type="button" class="btn btn-sm" ${page >= totalPages ? 'disabled' : ''} onclick="goToCatalogPage(${page + 1})">›</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;">
+            <span style="color:var(--muted);">Per halaman:</span>
+            <select style="width:auto;padding:4px 8px;" onchange="setPageSize(this.value)">
+                <option value="24" ${size === 24 ? 'selected' : ''}>24</option>
+                <option value="48" ${size === 48 ? 'selected' : ''}>48</option>
+                <option value="96" ${size === 96 ? 'selected' : ''}>96</option>
+            </select>
+        </div>
+    `;
 };
 
 window.renderProducts = function () {
@@ -166,7 +259,7 @@ window.renderProducts = function () {
 };
 
 window.openDetailModal = async function (id) {
-    let p = TaniState.products.find(x => x.id === id);
+    let p = TaniState.products.find(x => x.id === id) || TaniState.allCatalogProducts?.find(x => x.id === id);
     if (!p && TaniState.token) {
         try { p = (await api(`/api/products/${id}`)).data; } catch (_) {}
     }
@@ -210,6 +303,12 @@ window.openDetailModal = async function (id) {
         <div id="detailQuestions" style="margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,0.16); font-size:0.82rem;">Memuat diskusi...</div>
     `;
     document.getElementById('detailModal').classList.add('open');
+
+    if (p.is_procedural) {
+        document.getElementById('detailReviews').innerHTML = `<div style="font-weight:700;margin-bottom:4px;">⭐ ${p.average_rating}/5 (${p.reviews_count} ulasan toko)</div><span style="color:var(--muted);">SKU: ${escapeHtml(p.sku || '-')} • Produk Katalog Mitra</span>`;
+        document.getElementById('detailQuestions').innerHTML = '<span style="color:var(--muted);">Gunakan tombol Nego / RFQ untuk bertanya ke toko mitra.</span>';
+        return;
+    }
 
     try {
         const [rev, qRes] = await Promise.all([api(`/api/products/${p.id}/reviews`), api(`/api/products/${p.id}/questions`)]);
@@ -285,8 +384,19 @@ window.clearSellerFilter = function () {
     loadProducts();
 };
 
+window.toggleHarvestFields = function () {
+    const isHasil = document.getElementById('prodCategory')?.value === 'hasil_pertanian';
+    const box = document.getElementById('harvestShelfFields');
+    if (box) box.style.display = isHasil ? 'block' : 'none';
+};
+
+window.setShelfPreset = function (days) {
+    const el = document.getElementById('prodShelfLifeDays');
+    if (el) el.value = days;
+};
+
 window.openProductModal = function (id = null) {
-    const p = id ? TaniState.products.find(x => x.id === id) : null;
+    const p = id ? (TaniState.products.find(x => x.id === id) || TaniState.allCatalogProducts?.find(x => x.id === id)) : null;
     document.getElementById('productModalTitle').textContent = p ? 'Edit Produk' : 'Tambah Produk';
     document.getElementById('prodId').value = p ? p.id : '';
     document.getElementById('prodName').value = p ? p.name : '';
@@ -301,15 +411,29 @@ window.openProductModal = function (id = null) {
     document.getElementById('prodImageUrl').value = p?.image || '';
     document.getElementById('prodImageFile').value = '';
     document.getElementById('prodDesc').value = p?.description || '';
+
+    const defaultNow = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    const harvEl = document.getElementById('prodHarvestDate');
+    if (harvEl) harvEl.value = p?.harvest_date ? new Date(p.harvest_date).toISOString().slice(0, 16) : defaultNow;
+    const storEl = document.getElementById('prodStorageCondition');
+    if (storEl) storEl.value = p?.storage_condition || 'suhu_ruang';
+    const daysEl = document.getElementById('prodShelfLifeDays');
+    if (daysEl) daysEl.value = p?.shelf_life_days || 7;
+    const batchEl = document.getElementById('prodBatchCode');
+    if (batchEl) batchEl.value = p?.batch_code || '';
+    toggleHarvestFields();
+
     document.getElementById('productModal').classList.add('open');
 };
 
 window.submitProduct = async function (e) {
     e.preventDefault();
     const id = document.getElementById('prodId').value;
+    const category = document.getElementById('prodCategory').value;
     const fd = new FormData();
+    if (id) fd.append('_method', 'PUT');
     fd.append('name', document.getElementById('prodName').value);
-    fd.append('category', document.getElementById('prodCategory').value);
+    fd.append('category', category);
     fd.append('subcategory', document.getElementById('prodSubcategory').value);
     fd.append('condition', document.getElementById('prodCondition').value);
     fd.append('price', document.getElementById('prodPrice').value);
@@ -319,6 +443,16 @@ window.submitProduct = async function (e) {
     fd.append('unit', document.getElementById('prodUnit').value);
     fd.append('location', document.getElementById('prodLocation').value);
     fd.append('description', document.getElementById('prodDesc').value);
+    if (category === 'hasil_pertanian') {
+        const hd = document.getElementById('prodHarvestDate')?.value;
+        const sd = document.getElementById('prodShelfLifeDays')?.value;
+        const sc = document.getElementById('prodStorageCondition')?.value;
+        const bc = document.getElementById('prodBatchCode')?.value.trim();
+        if (hd) fd.append('harvest_date', hd);
+        if (sd) fd.append('shelf_life_days', sd);
+        if (sc) fd.append('storage_condition', sc);
+        if (bc) fd.append('batch_code', bc);
+    }
     const imgUrl = document.getElementById('prodImageUrl').value.trim();
     if (imgUrl) fd.append('image', imgUrl);
     const imgFile = document.getElementById('prodImageFile').files[0];
@@ -326,7 +460,7 @@ window.submitProduct = async function (e) {
     try {
         await api(id ? `/api/products/${id}` : '/api/products', { method: 'POST', body: fd });
         closeModal('productModal');
-        await loadProducts();
+        await loadProducts(true);
         await refreshNewArrivals();
         showAlert(id ? 'Produk diperbarui.' : 'Produk ditambahkan.');
     } catch (err) { showAlert(err.message, 'error'); }
@@ -343,7 +477,7 @@ window.deleteProduct = async function (id) {
 };
 
 window.updateWholesalePreview = function (productId) {
-    const p = TaniState.products.find(x => x.id === productId);
+    const p = TaniState.products.find(x => x.id === productId) || TaniState.allCatalogProducts?.find(x => x.id === productId);
     const qtyEl = document.getElementById('pdpCalcQty');
     const outEl = document.getElementById('pdpCalcResult');
     if (!p || !qtyEl || !outEl) return;

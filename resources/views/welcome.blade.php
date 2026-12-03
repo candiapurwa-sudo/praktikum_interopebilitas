@@ -129,6 +129,9 @@
             <option value="Jawa Timur">Jawa Timur</option>
             <option value="DI Yogyakarta">DI Yogyakarta</option>
             <option value="Aceh">Aceh</option>
+            <option value="Lampung">Lampung</option>
+            <option value="Sumatera Utara">Sumatera Utara</option>
+            <option value="Sulawesi Selatan">Sulawesi Selatan</option>
         </select>
         <select id="filterCondition" onchange="loadProducts()">
             <option value="">Kondisi</option>
@@ -164,11 +167,14 @@
     </div>
 
     <div id="productGrid" class="grid"></div>
+    <div id="catalogPagination" class="catalog-pagination"></div>
 </div>
 
 @include('partials.modals')
 
 <script src="/js/api.js"></script>
+<script src="/js/catalogSeeder.js"></script>
+<script src="/js/shelf_life.js"></script>
 <script src="/js/storefront.js"></script>
 <script src="/js/cart-checkout.js"></script>
 <script src="/js/workspace.js"></script>
