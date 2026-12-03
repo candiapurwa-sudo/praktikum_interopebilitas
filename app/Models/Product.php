@@ -20,6 +20,7 @@ class Product extends Model
     ];
 
     protected $fillable = [
+        'sku',
         'user_id',
         'name',
         'category',

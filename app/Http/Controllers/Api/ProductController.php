@@ -111,6 +111,7 @@ class ProductController extends Controller
 
         $format = fn (Product $product) => [
             'id' => $product->id,
+            'sku' => $product->sku,
             'user_id' => $product->user_id,
             'name' => $product->name,
             'category' => $product->category,
