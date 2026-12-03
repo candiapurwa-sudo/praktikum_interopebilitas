@@ -52,7 +52,7 @@ window.handleSearchInput = function (val) {
             try {
                 const res = await api(`/api/catalog/suggest?q=${encodeURIComponent(val)}`);
                 const list = [...new Set([...(res.suggestions || []), ...(val ? [] : (res.popular || []))])];
-                box.innerHTML = list.map(s => `<div class="autocomplete-item" onclick="pickSuggestion('${escapeHtml(s)}')">🔍 ${escapeHtml(s)}</div>`).join('');
+                box.innerHTML = list.map(s => `<div class="autocomplete-item" onclick="pickSuggestion('${escapeHtml(s)}')">${escapeHtml(s)}</div>`).join('');
                 box.classList.toggle('open', list.length > 0 && document.activeElement === document.getElementById('searchInput'));
             } catch (_) {}
         }
@@ -214,8 +214,8 @@ window.renderProducts = function () {
         const isAlat = p.category === 'alat_pertanian' || p.category === 'alat_perkebunan';
         const catLabel = p.category === 'alat_perkebunan' ? 'Alat Kebun' : (p.category === 'hasil_perkebunan' ? 'Hasil Kebun' : (isAlat ? 'Alat Tani' : 'Hasil Panen'));
         const shipBadge = p.shipping_type === 'dump_fuso'
-            ? '🚛 Dump/Fuso'
-            : (p.shipping_type === 'kargo_udara' ? '✈️ Kargo Udara' : (p.shipping_type === 'kargo_truk' ? '🚛 Kargo' : '⚡ Instan'));
+            ? `${TaniIcons.truck()} Dump/Fuso`
+            : (p.shipping_type === 'kargo_udara' ? 'Kargo Udara' : (p.shipping_type === 'kargo_truk' ? `${TaniIcons.truck()} Kargo` : `${TaniIcons.bolt()} Instan`));
         const canManage = TaniState.user && (TaniState.user.role === 'admin' || TaniState.user.id === p.user_id);
         const canEdit = canManage && TaniState.abilities.includes('products:update');
         const canDelete = canManage && TaniState.abilities.includes('products:delete');
@@ -231,32 +231,32 @@ window.renderProducts = function () {
             </div>
             <div class="card-top">
                 <span class="badge ${isAlat ? 'badge-alat' : 'badge-hasil'}">${catLabel}</span>
-                <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                    ${p.is_flash_sale ? `<span class="badge badge-amber">⚡ FLASH</span>` : ''}
+                <div class="badge-group">
+                    ${p.is_flash_sale ? `<span class="badge badge-amber">FLASH</span>` : ''}
                     ${hasDisc ? `<span class="badge btn-danger tabular">-${p.discount_percent}%</span>` : ''}
-                    <span class="badge badge-cond">${shipBadge}</span>
+                    <span class="badge badge-cond badge-icon">${shipBadge}</span>
                 </div>
             </div>
             <h3>${escapeHtml(p.name)}</h3>
             <p class="desc">${escapeHtml(p.description || '-')}</p>
             <div class="price tabular">
-                ${rupiah(p.price)} <small style="font-weight:400;color:var(--muted);">/ ${escapeHtml(p.unit)}</small>
-                ${hasDisc ? `<div style="font-size:0.74rem; color:rgba(255,255,255,0.55); text-decoration:line-through; font-weight:500;">${rupiah(p.original_price)}</div>` : ''}
+                ${rupiah(p.price)} <small class="unit-muted">/ ${escapeHtml(p.unit)}</small>
+                ${hasDisc ? `<div class="orig-price-strike">${rupiah(p.original_price)}</div>` : ''}
             </div>
             <div class="meta tabular">
-                <span>Stok: <strong>${p.stock}</strong> • Terjual ${p.sold_count || 0}</span>
-                <span>📍 ${escapeHtml(p.province || p.location || 'Indonesia')}</span>
+                <span>Stok: <strong>${p.stock}</strong> &bull; Terjual ${p.sold_count || 0}</span>
+                <span class="badge-icon">${TaniIcons.pin()} ${escapeHtml(p.province || p.location || 'Indonesia')}</span>
             </div>
             <div class="meta">
-                <span style="cursor:pointer;" onclick="event.stopPropagation(); filterBySeller(${p.seller?.id}, '${escapeHtml(p.seller?.store_name || p.seller?.name || '')}')">
-                    🏪 ${escapeHtml(p.seller?.store_name || p.seller?.name || '-')} ${p.seller?.store_verified ? '<span class="badge badge-verified">✓ Official</span>' : ''}
+                <span class="card-store-link" onclick="event.stopPropagation(); filterBySeller(${p.seller?.id}, '${escapeHtml(p.seller?.store_name || p.seller?.name || '')}')">
+                    ${TaniIcons.store()} ${escapeHtml(p.seller?.store_name || p.seller?.name || '-')} ${p.seller?.store_verified ? '<span class="badge badge-verified">Official</span>' : ''}
                 </span>
-                <span class="tabular">${p.reviews_count ? `⭐ ${p.average_rating} (${p.reviews_count})` : '⭐ Baru'}</span>
+                <span class="tabular badge-icon">${TaniIcons.star()} ${p.reviews_count ? `${p.average_rating} (${p.reviews_count})` : 'Baru'}</span>
             </div>
             <div class="card-actions" onclick="event.stopPropagation()">
                 ${canBuy ? `<button class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">+ Keranjang</button>` : ''}
-                ${TaniState.token && p.user_id !== TaniState.user?.id ? `<button class="btn btn-sm" onclick="openRfqModal(${p.id}, ${p.user_id}, '${escapeHtml(p.name)}')">💬 Nego</button>` : ''}
-                ${TaniState.token ? `<button class="btn btn-sm" onclick="toggleWishlist(${p.id})">${isWish ? '❤️' : '🤍'}</button>` : ''}
+                ${TaniState.token && p.user_id !== TaniState.user?.id ? `<button class="btn btn-sm" onclick="openRfqModal(${p.id}, ${p.user_id}, '${escapeHtml(p.name)}')">Nego</button>` : ''}
+                ${TaniState.token ? `<button class="btn btn-sm" onclick="toggleWishlist(${p.id})" aria-label="Favorit">${TaniIcons.heart(isWish)}</button>` : ''}
                 ${canEdit ? `<button class="btn btn-sm" onclick="openProductModal(${p.id})">Edit</button>` : ''}
                 ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Hapus</button>` : ''}
             </div>
@@ -540,15 +540,15 @@ window.renderNewArrivalShowcase = function () {
     viewport.innerHTML = slides.map((p, idx) => `
         <div class="hero-slide ${idx === 0 ? 'is-active' : ''}" data-slide-idx="${idx}">
             <div style="min-width:0;">
-                <span class="badge-new-arrival">✨ PRODUK TERBARU • NEW ARRIVAL</span>
-                <h2 style="margin-top:8px; font-size:1.2rem; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}</h2>
-                <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 10px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(p.description || '-')}</p>
-                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-                    <span class="tabular" style="font-size:1.05rem; font-weight:800; color:#86EFAC;">${rupiah(p.price)} <small style="font-weight:500; color:var(--muted);">/ ${escapeHtml(p.unit)}</small></span>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="openDetailModal(${p.id})">Lihat Produk Baru →</button>
+                <span class="badge-new-arrival">PRODUK TERBARU</span>
+                <h2 class="hero-slide-title">${escapeHtml(p.name)}</h2>
+                <p class="hero-slide-desc">${escapeHtml(p.description || '-')}</p>
+                <div class="hero-slide-cta">
+                    <span class="tabular hero-slide-price">${rupiah(p.price)} <small class="unit-muted">/ ${escapeHtml(p.unit)}</small></span>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openDetailModal(${p.id})">Lihat Produk Baru &rarr;</button>
                 </div>
             </div>
-            <img class="hero-slide-thumb" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}" onclick="openDetailModal(${p.id})" style="cursor:pointer;">
+            <img class="hero-slide-thumb" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}" onclick="openDetailModal(${p.id})">
         </div>
     `).join('');
 

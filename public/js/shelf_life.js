@@ -116,7 +116,7 @@
             alertEl.style.display = 'flex';
             alertEl.innerHTML = `
                 <div>
-                    <strong>🚨 PERINGATAN KRITIS (&lt; 72 JAM): ${critList.length} Batch Hasil Panen Mendekati EXP!</strong>
+                    <strong>PERINGATAN KRITIS (&lt; 72 JAM): ${critList.length} Batch Hasil Panen Mendekati Kedaluwarsa</strong>
                     <div style="font-size:0.78rem; color:#FECACA;">Potensi kerugian pascapanen jika tidak segera terjual: <strong class="tabular">${rupiah(critValue)}</strong></div>
                 </div>
                 <button type="button" class="btn btn-sm btn-danger" onclick="setShelfZoneFilter('critical')">Filter Kritis (${critList.length})</button>
@@ -182,9 +182,9 @@
                 <td class="center"><span class="badge" style="background:${info.color}33;border:1px solid ${info.color};color:#fff;">${info.label}</span></td>
                 <td>
                     <div style="display:flex;gap:4px;flex-wrap:wrap;">
-                        ${info.zone !== 'expired' ? `<button type="button" class="btn btn-sm btn-accent" onclick="activateShelfFlashSale(${p.id})">⚡ Flash Sale (-25%)</button>` : ''}
-                        ${info.zone !== 'expired' ? `<button type="button" class="btn btn-sm" onclick="broadcastToPengepul(${p.id})">📢 Broadcast</button>` : ''}
-                        <button type="button" class="btn btn-sm btn-danger" onclick="withdrawExpiredProduct(${p.id})">🗑️ Tarik</button>
+                        ${info.zone !== 'expired' ? `<button type="button" class="btn btn-sm btn-accent" onclick="activateShelfFlashSale(${p.id})">Flash Sale (-25%)</button>` : ''}
+                        ${info.zone !== 'expired' ? `<button type="button" class="btn btn-sm" onclick="broadcastToPengepul(${p.id})">Broadcast</button>` : ''}
+                        <button type="button" class="btn btn-sm btn-danger" onclick="withdrawExpiredProduct(${p.id})">Tarik</button>
                     </div>
                 </td>
             </tr>

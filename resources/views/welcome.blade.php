@@ -25,16 +25,16 @@
     <header class="sticky-header liquid-glass-surface">
         <div class="utility-bar">
             <div class="utility-links">
-                <span>🌾 TaniNiaga Enterprise B2B &amp; B2C</span>
-                <span style="cursor:pointer;" onclick="showAlert('Pusat Bantuan: Hubungi support@taniniaga.id')">Pusat Bantuan</span>
-                <span style="cursor:pointer;" onclick="showAlert('Aplikasi Mobile TaniNiaga segera hadir di Android & iOS')">Unduh Aplikasi</span>
+                <span>TaniNiaga B2B &amp; B2C</span>
+                <span class="u-link" onclick="showAlert('Pusat Bantuan: Hubungi support@taniniaga.id')">Pusat Bantuan</span>
+                <span class="u-link" onclick="showAlert('Aplikasi Mobile TaniNiaga segera hadir di Android & iOS')">Unduh Aplikasi</span>
             </div>
         </div>
 
         <div class="main-nav">
             <div class="brand">
-                🌾 TaniNiaga
-                <span class="sub">Alat Berat, Saprotan &amp; Komoditas Panen Segar</span>
+                TaniNiaga
+                <span class="sub">Alat Berat, Saprotan &amp; Komoditas Panen</span>
             </div>
 
             <div class="search-wrap">
@@ -49,18 +49,18 @@
                 <button id="btnLogin" class="btn btn-primary" onclick="openAuthModal()">Masuk / Daftar</button>
                 <div class="burger-wrap" id="burgerMenuWrap">
                     <button type="button" class="btn burger-btn" id="burgerToggleBtn" onclick="toggleBurgerMenu(event)" aria-expanded="false" aria-label="Menu Akun &amp; Fitur">
-                        <span>☰</span>
+                        <span>&#9776;</span>
                         <span>Menu</span>
                     </button>
                     <div class="burger-dropdown" id="burgerDropdown" onclick="if(event.target.closest('button, .pill')) closeBurgerMenu()">
                         <span id="authStatus" class="pill" onclick="if(TaniState.token) openProfileModal()" title="Klik untuk Profil & KYC">Mode Tamu</span>
-                        <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">🛒 Keranjang (<span class="tabular" id="cartCount">0</span>)</button>
-                        <button id="btnWishlist" class="btn" style="display:none" onclick="openWishlistModal()">❤️ Favorit (<span class="tabular" id="wishCount">0</span>)</button>
-                        <button id="btnChat" class="btn" style="display:none" onclick="openChatModal()">💬 Chat &amp; RFQ</button>
-                        <button id="btnOrders" class="btn" style="display:none" onclick="toggleOrders()">📜 Riwayat Pesanan</button>
+                        <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">Keranjang (<span class="tabular" id="cartCount">0</span>)</button>
+                        <button id="btnWishlist" class="btn" style="display:none" onclick="openWishlistModal()">Favorit (<span class="tabular" id="wishCount">0</span>)</button>
+                        <button id="btnChat" class="btn" style="display:none" onclick="openChatModal()">Chat &amp; RFQ</button>
+                        <button id="btnOrders" class="btn" style="display:none" onclick="toggleOrders()">Riwayat Pesanan</button>
                         <button id="btnAddProduct" class="btn btn-primary" style="display:none" onclick="openProductModal()">+ Jual Produk</button>
-                        <button id="btnReports" class="btn" style="display:none" onclick="openReportsModal()">📊 Seller Center</button>
-                        <button id="btnAdmin" class="btn btn-accent" style="display:none" onclick="openAdminModal()">🛡️ Super Admin</button>
+                        <button id="btnReports" class="btn" style="display:none" onclick="openReportsModal()">Seller Center</button>
+                        <button id="btnAdmin" class="btn btn-accent" style="display:none" onclick="openAdminModal()">Super Admin</button>
                         <button id="btnLogout" class="btn btn-danger" style="display:none" onclick="logout()">Keluar</button>
                     </div>
                 </div>
@@ -73,20 +73,20 @@
     <!-- Mega-Menu Kategori -->
     <nav class="mega-menu" aria-label="Kategori Pertanian">
         <button class="btn btn-sm mega-pill active" onclick="selectMegaCategory('', '', this)">Semua</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'alat_berat', this)">🚜 Alat Berat</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'mesin_panen', this)">🌾 Mesin Panen</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'irigasi', this)">💧 Irigasi</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'pupuk_pestisida', this)">🧪 Pupuk &amp; Pestisida</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'benih', this)">🌱 Benih</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'beras_palawija', this)">🍚 Beras &amp; Palawija</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'hortikultura', this)">🌶️ Hortikultura</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_perkebunan', '', this)">🌴 Hasil Perkebunan</button>
-        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_perkebunan', '', this)">🪓 Alat Perkebunan</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'alat_berat', this)">Alat Berat</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'mesin_panen', this)">Mesin Panen</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'irigasi', this)">Irigasi</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'pupuk_pestisida', this)">Pupuk &amp; Pestisida</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'benih', this)">Benih</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'beras_palawija', this)">Beras &amp; Palawija</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'hortikultura', this)">Hortikultura</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_perkebunan', '', this)">Hasil Perkebunan</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_perkebunan', '', this)">Alat Perkebunan</button>
     </nav>
 
     <!-- Continuous Rightward New Arrival Promo Ticker -->
-    <div class="marquee-ticker" id="newArrivalTickerWrap" aria-label="Pengumuman Produk Terbaru">
-        <div class="marquee-label">✨ NEW ARRIVAL</div>
+    <div class="marquee-ticker" id="newArrivalTickerWrap" aria-label="Produk Terbaru">
+        <div class="marquee-label">PRODUK BARU</div>
         <div class="marquee-viewport">
             <div class="marquee-track" id="newArrivalTickerTrack"></div>
         </div>
@@ -96,27 +96,27 @@
     <section class="hero-grid">
         <div class="hero-card hero-carousel" id="heroArrivalCarousel" onmouseenter="pauseHeroCarousel()" onmouseleave="resumeHeroCarousel()">
             <div class="hero-slides-viewport" id="heroSlidesViewport">
-                <div class="hero-slide is-active" style="padding:20px 24px;">
-                    <span class="badge badge-new-arrival">✨ PRODUK TERBARU • NEW ARRIVAL</span>
-                    <h2 style="margin-top:8px; font-size:1.35rem;">Belanja Traktor, Saprotan &amp; Panen Segar Langsung dari Distributor Resmi</h2>
-                    <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Dukungan harga grosir bertingkat, nego RFQ partai besar, dan logistik kargo truk ke seluruh Indonesia. Gunakan kode <strong style="color:#FDE68A;">PANENRAYA10</strong> untuk diskon 10%!</p>
+                <div class="hero-slide is-active hero-slide-pad">
+                    <span class="badge badge-new-arrival">PRODUK TERBARU</span>
+                    <h2 class="hero-fallback-title">Belanja Traktor, Saprotan &amp; Panen Segar Langsung dari Distributor Resmi</h2>
+                    <p class="hero-fallback-desc">Dukungan harga grosir bertingkat, nego RFQ partai besar, dan logistik kargo truk ke seluruh Indonesia. Gunakan kode <strong class="gold-text">PANENRAYA10</strong> untuk diskon 10%.</p>
                 </div>
             </div>
             <div class="hero-carousel-controls">
                 <div class="hero-dots" id="heroCarouselDots"></div>
                 <div class="hero-arrows">
-                    <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(-1)" aria-label="Slide Sebelumnya">‹</button>
-                    <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(1)" aria-label="Slide Berikutnya">›</button>
+                    <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(-1)" aria-label="Slide Sebelumnya">&#8249;</button>
+                    <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(1)" aria-label="Slide Berikutnya">&#8250;</button>
                 </div>
             </div>
         </div>
         <div class="flash-card liquid-glass-surface">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-                <strong>⚡ FLASH SALE PANEN RAYA</strong>
+            <div class="flash-head">
+                <strong>FLASH SALE PANEN RAYA</strong>
                 <span class="countdown-pill tabular" id="flashCountdown">00:00:00</span>
             </div>
-            <p style="font-size:0.82rem; color:var(--muted); margin:8px 0 12px;">Diskon spesial alat pertanian &amp; hasil panen Grade A hari ini.</p>
-            <button class="btn btn-accent btn-sm" onclick="toggleFlashSale()">🔥 Filter Produk Flash Sale</button>
+            <p class="flash-sub">Diskon khusus alat pertanian dan hasil panen Grade A hari ini.</p>
+            <button class="btn btn-accent btn-sm" onclick="toggleFlashSale()">Filter Produk Flash Sale</button>
         </div>
     </section>
 
@@ -166,14 +166,14 @@
         </select>
         <select id="filterShipping" onchange="loadProducts()">
             <option value="">Pengiriman</option>
-            <option value="kargo_truk">🚛 Kargo Truk</option>
-            <option value="dump_fuso">🚛 Armada Dump / Fuso</option>
-            <option value="kargo_udara">✈️ Kargo Udara Kedap Lembap</option>
-            <option value="reguler_instan">⚡ Reguler / Instan</option>
+            <option value="kargo_truk">Kargo Truk</option>
+            <option value="dump_fuso">Armada Dump / Fuso</option>
+            <option value="kargo_udara">Kargo Udara Kedap Lembap</option>
+            <option value="reguler_instan">Reguler / Instan</option>
         </select>
         <select id="filterRating" onchange="loadProducts()">
             <option value="">Rating</option>
-            <option value="4">⭐ 4+ Bintang</option>
+            <option value="4">4+ Bintang</option>
         </select>
         <input id="filterMinPrice" type="number" min="0" placeholder="Harga Min" onchange="loadProducts()">
         <input id="filterMaxPrice" type="number" min="0" placeholder="Harga Max" onchange="loadProducts()">
@@ -199,6 +199,7 @@
 @include('partials.modals')
 
 <script src="/js/api.js"></script>
+<script src="/js/icons.js"></script>
 <script src="/js/catalogSeeder.js"></script>
 <script src="/js/plantationSeeder.js"></script>
 <script src="/js/shelf_life.js"></script>
