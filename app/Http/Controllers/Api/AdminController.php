@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Dispute;
+use App\Models\LedgerEntry;
+use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use App\Models\Withdrawal;
@@ -33,6 +35,13 @@ class AdminController extends Controller
                 ->get(),
             'withdrawals' => Withdrawal::with('seller:id,name,store_name')
                 ->latest()
+                ->get(),
+            'escrow_held_total' => (int) Order::where('escrow_status', 'held')
+                ->whereIn('status', ['paid', 'shipped'])
+                ->sum('total_price'),
+            'escrow_ledger' => LedgerEntry::with(['order:id,product_name,status,escrow_status', 'seller:id,name,store_name'])
+                ->latest()
+                ->limit(10)
                 ->get(),
         ]);
     }

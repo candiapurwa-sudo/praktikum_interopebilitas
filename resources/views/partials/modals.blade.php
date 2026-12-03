@@ -237,6 +237,7 @@
         <div class="modal-header"><h3>🛡️ Super Admin Center</h3><button class="btn btn-sm" onclick="closeModal('adminModal')">✕</button></div>
         <div style="margin-bottom:12px;"><strong>Verifikasi KYC Penjual</strong><div id="adminKycList" style="font-size:0.82rem;margin-top:4px;"></div></div>
         <div style="margin-bottom:12px;"><strong>Pusat Resolusi Sengketa (Dispute Escrow)</strong><div id="adminDisputeList" style="font-size:0.82rem;margin-top:4px;"></div></div>
-        <div><strong>Persetujuan Pencairan Dana (Withdrawal)</strong><div id="adminWdList" style="font-size:0.82rem;margin-top:4px;"></div></div>
+        <div style="margin-bottom:12px;"><strong>Persetujuan Pencairan Dana (Withdrawal)</strong><div id="adminWdList" style="font-size:0.82rem;margin-top:4px;"></div></div>
+        <div><strong>Buku Besar Escrow (Escrow Ledger)</strong><div id="adminEscrowList" style="font-size:0.82rem;margin-top:4px;"></div></div>
     </div>
 </div>

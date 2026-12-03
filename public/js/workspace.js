@@ -302,6 +302,14 @@ window.openAdminModal = async () => {
                 <div>${escapeHtml(w.seller?.name || '-')} — <strong>${rupiah(w.amount)}</strong> (${w.status})</div>
                 ${w.status === 'pending' ? `<div style="display:flex;gap:4px;"><button class="btn btn-sm btn-primary" onclick="adminProcessWd(${w.id},'approved')">Setujui</button><button class="btn btn-sm btn-danger" onclick="adminProcessWd(${w.id},'rejected')">Tolak</button></div>` : ''}
             </div>`).join('') || '<span style="color:var(--muted);">Tidak ada pencairan dana.</span>';
+
+        const heldBanner = `<div style="padding:8px 10px;border-radius:10px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.4);margin-bottom:6px;">Dana Tertahan (Escrow Held): <strong class="tabular">${rupiah(res.escrow_held_total || 0)}</strong></div>`;
+        const ledgerRows = (res.escrow_ledger || []).map(l => `
+            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.12);" class="tabular">
+                <div>Order #${l.order_id} • ${escapeHtml(l.seller?.store_name || l.seller?.name || '-')}</div>
+                <div>Net: <strong>${rupiah(l.seller_net)}</strong> (Fee: ${rupiah(l.platform_fee)})</div>
+            </div>`).join('') || '<span style="color:var(--muted);">Belum ada entri ledger escrow.</span>';
+        document.getElementById('adminEscrowList').innerHTML = heldBanner + ledgerRows;
     } catch (err) { showAlert(err.message, 'error'); }
 };
 
