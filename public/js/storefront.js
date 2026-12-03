@@ -99,6 +99,10 @@ window.loadProducts = async function () {
         const res = await api(endpoint);
         TaniState.products = res.data || [];
         renderProducts();
+        if (!TaniState.latestArrivals?.length && (!sort || sort === 'latest') && !search && !TaniState.category && !TaniState.subcategory && !TaniState.flashSaleOnly) {
+            TaniState.latestArrivals = [...TaniState.products].sort((a, b) => b.id - a.id).slice(0, 6);
+            renderNewArrivalShowcase();
+        }
     } catch (e) {
         showAlert(e.message, 'error');
     }
@@ -322,7 +326,8 @@ window.submitProduct = async function (e) {
     try {
         await api(id ? `/api/products/${id}` : '/api/products', { method: 'POST', body: fd });
         closeModal('productModal');
-        loadProducts();
+        await loadProducts();
+        await refreshNewArrivals();
         showAlert(id ? 'Produk diperbarui.' : 'Produk ditambahkan.');
     } catch (err) { showAlert(err.message, 'error'); }
 };
@@ -331,7 +336,8 @@ window.deleteProduct = async function (id) {
     if (!confirm('Hapus produk ini?')) return;
     try {
         await api(`/api/products/${id}`, { method: 'DELETE' });
-        loadProducts();
+        await loadProducts();
+        await refreshNewArrivals();
         showAlert('Produk dihapus.');
     } catch (err) { showAlert(err.message, 'error'); }
 };
@@ -351,4 +357,109 @@ window.updateWholesalePreview = function (productId) {
         }
     });
     outEl.textContent = `${rupiah(unitPrice)} / ${p.unit} (Total: ${rupiah(unitPrice * qty)})`;
+};
+
+const heroCarouselState = { index: 0, timer: null, paused: false, count: 0 };
+
+window.refreshNewArrivals = async function () {
+    const endpoint = TaniState.token && TaniState.abilities.includes('products:read')
+        ? '/api/products?sort=latest'
+        : '/api/catalog?sort=latest';
+    try {
+        const res = await api(endpoint);
+        TaniState.latestArrivals = (res.data || []).sort((a, b) => b.id - a.id).slice(0, 6);
+        renderNewArrivalShowcase();
+    } catch (_) {}
+};
+
+window.renderNewArrivalShowcase = function () {
+    const arrivals = TaniState.latestArrivals || [];
+    if (!arrivals.length) return;
+
+    const tickerTrack = document.getElementById('newArrivalTickerTrack');
+    if (tickerTrack) {
+        const loopItems = [...arrivals, ...arrivals];
+        tickerTrack.innerHTML = loopItems.map(p => `
+            <button type="button" class="marquee-item" onclick="openDetailModal(${p.id})">
+                <img src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
+                <span>${escapeHtml(p.name)}</span>
+                <strong class="tabular" style="color:#86EFAC;">${rupiah(p.price)}</strong>
+                <span class="marquee-item-tag">BARU</span>
+            </button>
+        `).join('');
+    }
+
+    const slides = arrivals.slice(0, 4);
+    heroCarouselState.count = slides.length;
+    heroCarouselState.index = 0;
+
+    const viewport = document.getElementById('heroSlidesViewport');
+    const dots = document.getElementById('heroCarouselDots');
+    if (!viewport || !dots) return;
+
+    viewport.innerHTML = slides.map((p, idx) => `
+        <div class="hero-slide ${idx === 0 ? 'is-active' : ''}" data-slide-idx="${idx}">
+            <div style="min-width:0;">
+                <span class="badge-new-arrival">✨ PRODUK TERBARU • NEW ARRIVAL</span>
+                <h2 style="margin-top:8px; font-size:1.2rem; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.name)}</h2>
+                <p style="font-size:0.8rem; color:var(--muted); margin:4px 0 10px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${escapeHtml(p.description || '-')}</p>
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                    <span class="tabular" style="font-size:1.05rem; font-weight:800; color:#86EFAC;">${rupiah(p.price)} <small style="font-weight:500; color:var(--muted);">/ ${escapeHtml(p.unit)}</small></span>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="openDetailModal(${p.id})">Lihat Produk Baru →</button>
+                </div>
+            </div>
+            <img class="hero-slide-thumb" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}" onclick="openDetailModal(${p.id})" style="cursor:pointer;">
+        </div>
+    `).join('');
+
+    dots.innerHTML = slides.map((_, idx) => `
+        <button type="button" class="hero-dot ${idx === 0 ? 'active' : ''}" onclick="goToHeroSlide(${idx})" aria-label="Slide ${idx + 1}"></button>
+    `).join('');
+
+    startHeroCarouselTimer();
+};
+
+function startHeroCarouselTimer() {
+    clearInterval(heroCarouselState.timer);
+    if (heroCarouselState.count <= 1) return;
+    heroCarouselState.timer = setInterval(() => {
+        if (!heroCarouselState.paused) stepHeroSlide(1);
+    }, 4500);
+}
+
+window.pauseHeroCarousel = function () { heroCarouselState.paused = true; };
+window.resumeHeroCarousel = function () { heroCarouselState.paused = false; };
+
+window.stepHeroSlide = function (delta) {
+    if (heroCarouselState.count <= 1) return;
+    const nextIdx = (heroCarouselState.index + delta + heroCarouselState.count) % heroCarouselState.count;
+    goToHeroSlide(nextIdx, delta >= 0);
+};
+
+window.goToHeroSlide = function (nextIdx, rightward = true) {
+    const slides = document.querySelectorAll('#heroSlidesViewport .hero-slide');
+    const dots = document.querySelectorAll('#heroCarouselDots .hero-dot');
+    if (!slides.length || nextIdx === heroCarouselState.index) return;
+
+    const prevSlide = slides[heroCarouselState.index];
+    const nextSlide = slides[nextIdx];
+
+    slides.forEach(s => s.classList.remove('is-exit-right'));
+
+    nextSlide.style.transition = 'none';
+    nextSlide.style.transform = rightward ? 'translate3d(-100%, 0, 0)' : 'translate3d(100%, 0, 0)';
+    nextSlide.classList.remove('is-active');
+    void nextSlide.offsetWidth;
+
+    nextSlide.style.transition = '';
+    nextSlide.style.transform = '';
+    if (prevSlide) {
+        prevSlide.classList.remove('is-active');
+        if (rightward) prevSlide.classList.add('is-exit-right');
+    }
+    nextSlide.classList.add('is-active');
+
+    dots.forEach((d, idx) => d.classList.toggle('active', idx === nextIdx));
+    heroCarouselState.index = nextIdx;
+    startHeroCarouselTimer();
 };

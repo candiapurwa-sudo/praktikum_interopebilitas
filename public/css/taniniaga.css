@@ -462,7 +462,228 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.08); }
 .chat-me { background: rgba(16, 185, 129, 0.3); margin-left: auto; border: 1px solid rgba(16, 185, 129, 0.5); }
 .chat-peer { background: rgba(255, 255, 255, 0.1); border: 1px solid var(--hairline); }
 
+/* Continuous Rightward New Arrival Promo Ticker */
+.marquee-ticker {
+    height: 40px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: rgba(14, 22, 18, 0.72);
+    backdrop-filter: blur(2px) saturate(140%);
+    -webkit-backdrop-filter: blur(2px) saturate(140%);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    overflow: hidden;
+}
+.marquee-label {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 4px 10px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.marquee-viewport {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 3%, #000 97%, transparent 100%);
+}
+.marquee-track {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: max-content;
+    will-change: transform;
+    animation: marquee-right 34s linear infinite;
+}
+.marquee-ticker:hover .marquee-track {
+    animation-play-state: paused;
+}
+@keyframes marquee-right {
+    0% { transform: translate3d(-50%, 0, 0); }
+    100% { transform: translate3d(0%, 0, 0); }
+}
+.marquee-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 5px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #FFFFFF;
+    font-size: 0.76rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.marquee-item:hover {
+    background: rgba(16, 185, 129, 0.24);
+    border-color: rgba(16, 185, 129, 0.6);
+}
+.marquee-item img {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    object-fit: cover;
+}
+.marquee-item-tag {
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(245, 158, 11, 0.28);
+    border: 1px solid rgba(245, 158, 11, 0.65);
+    color: #FDE68A;
+}
+
+/* Auto-Sliding Hero Showcase (Crystal Liquid Glass) */
+.hero-carousel {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+    min-height: 206px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: rgba(14, 22, 18, 0.72);
+    backdrop-filter: blur(2px) saturate(140%);
+    -webkit-backdrop-filter: blur(2px) saturate(140%);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 28px rgba(0, 0, 0, 0.32);
+}
+.hero-slides-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 162px;
+    overflow: hidden;
+}
+.hero-slide {
+    position: absolute;
+    inset: 0;
+    padding: 18px 22px 10px;
+    display: grid;
+    grid-template-columns: 1fr 148px;
+    gap: 16px;
+    align-items: center;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(-100%, 0, 0);
+    will-change: transform, opacity;
+    transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+}
+.hero-slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate3d(0, 0, 0);
+    z-index: 2;
+}
+.hero-slide.is-exit-right {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+    z-index: 1;
+}
+.hero-slide-thumb {
+    width: 148px;
+    height: 112px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+.badge-new-arrival {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.35), rgba(16, 185, 129, 0.35));
+    border: 1px solid rgba(245, 158, 11, 0.65);
+    color: #FFFFFF;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+}
+.hero-carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 22px 14px;
+    z-index: 3;
+}
+.hero-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.hero-dot {
+    position: relative;
+    width: 24px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+    border: none;
+    cursor: pointer;
+    overflow: hidden;
+    padding: 0;
+    transition: width 0.25s ease, background 0.25s ease;
+}
+.hero-dot.active {
+    width: 44px;
+    background: rgba(255, 255, 255, 0.28);
+}
+.hero-dot.active::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #10B981, #F59E0B);
+    transform-origin: left center;
+    animation: hero-dot-progress 4.5s linear forwards;
+}
+.hero-carousel:hover .hero-dot.active::after {
+    animation-play-state: paused;
+}
+@keyframes hero-dot-progress {
+    0% { transform: scaleX(0); }
+    100% { transform: scaleX(1); }
+}
+.hero-arrows {
+    display: flex;
+    gap: 6px;
+}
+.hero-arrow-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    background: rgba(10, 16, 13, 0.78);
+    color: #FFFFFF;
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, border-color 0.2s ease;
+}
+.hero-arrow-btn:hover {
+    background: rgba(16, 185, 129, 0.45);
+    border-color: rgba(16, 185, 129, 0.85);
+}
+
 @media (max-width: 860px) {
     .hero-grid, .checkout-split { grid-template-columns: 1fr; }
+    .hero-slide { grid-template-columns: 1fr; }
+    .hero-slide-thumb { display: none; }
     .liquid-shell { padding: 16px; border-radius: 18px; }
 }

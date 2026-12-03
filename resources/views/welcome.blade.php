@@ -74,12 +74,31 @@
         <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'hortikultura', this)">🌶️ Hortikultura</button>
     </nav>
 
+    <!-- Continuous Rightward New Arrival Promo Ticker -->
+    <div class="marquee-ticker" id="newArrivalTickerWrap" aria-label="Pengumuman Produk Terbaru">
+        <div class="marquee-label">✨ NEW ARRIVAL</div>
+        <div class="marquee-viewport">
+            <div class="marquee-track" id="newArrivalTickerTrack"></div>
+        </div>
+    </div>
+
     <!-- Hero Promo & Flash Sale Panen Raya -->
     <section class="hero-grid">
-        <div class="hero-card liquid-glass-surface">
-            <span class="badge badge-verified">✓ Platform B2B &amp; B2C Agrikultur Terintegrasi Escrow</span>
-            <h2 style="margin-top:8px; font-size:1.35rem;">Belanja Traktor, Saprotan &amp; Panen Segar Langsung dari Distributor Resmi</h2>
-            <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Dukungan harga grosir bertingkat, nego RFQ partai besar, dan logistik kargo truk ke seluruh Indonesia. Gunakan kode <strong style="color:#FDE68A;">PANENRAYA10</strong> untuk diskon 10%!</p>
+        <div class="hero-card hero-carousel" id="heroArrivalCarousel" onmouseenter="pauseHeroCarousel()" onmouseleave="resumeHeroCarousel()">
+            <div class="hero-slides-viewport" id="heroSlidesViewport">
+                <div class="hero-slide is-active" style="padding:20px 24px;">
+                    <span class="badge badge-new-arrival">✨ PRODUK TERBARU • NEW ARRIVAL</span>
+                    <h2 style="margin-top:8px; font-size:1.35rem;">Belanja Traktor, Saprotan &amp; Panen Segar Langsung dari Distributor Resmi</h2>
+                    <p style="font-size:0.84rem; color:var(--muted); margin-top:4px;">Dukungan harga grosir bertingkat, nego RFQ partai besar, dan logistik kargo truk ke seluruh Indonesia. Gunakan kode <strong style="color:#FDE68A;">PANENRAYA10</strong> untuk diskon 10%!</p>
+                </div>
+            </div>
+            <div class="hero-carousel-controls">
+                <div class="hero-dots" id="heroCarouselDots"></div>
+                <div class="hero-arrows">
+                    <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(-1)" aria-label="Slide Sebelumnya">‹</button>
+                    <button type="button" class="hero-arrow-btn" onclick="stepHeroSlide(1)" aria-label="Slide Berikutnya">›</button>
+                </div>
+            </div>
         </div>
         <div class="flash-card liquid-glass-surface">
             <div style="display:flex; justify-content:space-between; align-items:center;">
