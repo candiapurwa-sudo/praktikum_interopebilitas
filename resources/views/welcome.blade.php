@@ -64,14 +64,14 @@
 
     <!-- Mega-Menu Kategori -->
     <nav class="mega-menu" aria-label="Kategori Pertanian">
-        <button class="btn btn-sm" onclick="selectMegaCategory('', '')">Semua</button>
-        <button class="btn btn-sm" onclick="selectMegaCategory('alat_pertanian', 'alat_berat')">🚜 Alat Berat</button>
-        <button class="btn btn-sm" onclick="selectMegaCategory('alat_pertanian', 'mesin_panen')">🌾 Mesin Panen</button>
-        <button class="btn btn-sm" onclick="selectMegaCategory('alat_pertanian', 'irigasi')">💧 Irigasi</button>
-        <button class="btn btn-sm" onclick="selectMegaCategory('alat_pertanian', 'pupuk_pestisida')">🧪 Pupuk &amp; Pestisida</button>
-        <button class="btn btn-sm" onclick="selectMegaCategory('hasil_pertanian', 'benih')">🌱 Benih</button>
-        <button class="btn btn-sm" onclick="selectMegaCategory('hasil_pertanian', 'beras_palawija')">🍚 Beras &amp; Palawija</button>
-        <button class="btn btn-sm" onclick="selectMegaCategory('hasil_pertanian', 'hortikultura')">🌶️ Hortikultura</button>
+        <button class="btn btn-sm mega-pill active" onclick="selectMegaCategory('', '', this)">Semua</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'alat_berat', this)">🚜 Alat Berat</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'mesin_panen', this)">🌾 Mesin Panen</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'irigasi', this)">💧 Irigasi</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('alat_pertanian', 'pupuk_pestisida', this)">🧪 Pupuk &amp; Pestisida</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'benih', this)">🌱 Benih</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'beras_palawija', this)">🍚 Beras &amp; Palawija</button>
+        <button class="btn btn-sm mega-pill" onclick="selectMegaCategory('hasil_pertanian', 'hortikultura', this)">🌶️ Hortikultura</button>
     </nav>
 
     <!-- Hero Promo & Flash Sale Panen Raya -->
@@ -91,20 +91,10 @@
         </div>
     </section>
 
-    <!-- Toolbar + Sliding Filter -->
-    <div class="toolbar">
-        <div class="filter-dock liquid-glass-surface" id="filterDock">
-            <div class="filter-slider" id="filterSlider"></div>
-            <button class="filter-tab active" data-cat="" onclick="setCategory(this, '')">Semua Produk</button>
-            <button class="filter-tab" data-cat="alat_pertanian" onclick="setCategory(this, 'alat_pertanian')">🚜 Alat &amp; Saprotan</button>
-            <button class="filter-tab" data-cat="hasil_pertanian" onclick="setCategory(this, 'hasil_pertanian')">🌾 Hasil Panen</button>
-        </div>
-    </div>
-
     <!-- Advanced Filter Bar -->
     <div class="detail-filters liquid-glass-surface">
         <select id="filterSubcategory" onchange="loadProducts()">
-            <option value="">Semua Subkategori</option>
+            <option value="">Subkategori</option>
             <option value="alat_berat">Alat Berat</option>
             <option value="mesin_panen">Mesin Panen</option>
             <option value="irigasi">Irigasi</option>
@@ -114,7 +104,7 @@
             <option value="hortikultura">Hortikultura</option>
         </select>
         <select id="filterProvince" onchange="loadProducts()">
-            <option value="">Semua Provinsi</option>
+            <option value="">Provinsi</option>
             <option value="Jawa Barat">Jawa Barat</option>
             <option value="Jawa Tengah">Jawa Tengah</option>
             <option value="Jawa Timur">Jawa Timur</option>
@@ -122,31 +112,31 @@
             <option value="Aceh">Aceh</option>
         </select>
         <select id="filterCondition" onchange="loadProducts()">
-            <option value="">Semua Kondisi</option>
+            <option value="">Kondisi</option>
             <option value="baru">Baru</option>
             <option value="bekas">Bekas Layak Pakai</option>
             <option value="segar">Segar (Grade A)</option>
             <option value="olahan">Olahan</option>
         </select>
         <select id="filterShipping" onchange="loadProducts()">
-            <option value="">Semua Pengiriman</option>
+            <option value="">Pengiriman</option>
             <option value="kargo_truk">🚛 Kargo Truk</option>
             <option value="reguler_instan">⚡ Reguler / Instan</option>
         </select>
         <select id="filterRating" onchange="loadProducts()">
-            <option value="">Semua Rating</option>
+            <option value="">Rating</option>
             <option value="4">⭐ 4+ Bintang</option>
         </select>
         <input id="filterMinPrice" type="number" min="0" placeholder="Harga Min" onchange="loadProducts()">
         <input id="filterMaxPrice" type="number" min="0" placeholder="Harga Max" onchange="loadProducts()">
         <select id="filterSort" onchange="loadProducts()">
-            <option value="latest">Terbaru</option>
+            <option value="latest">Urutkan: Terbaru</option>
             <option value="price_asc">Termurah</option>
             <option value="price_desc">Termahal</option>
             <option value="stock_desc">Stok Terbanyak</option>
         </select>
-        <label class="check-inline"><input type="checkbox" id="filterInStock" onchange="loadProducts()"> Ready</label>
-        <button class="btn btn-danger btn-sm" style="width:100%;" onclick="resetDetailFilters()">Reset Filter</button>
+        <label class="check-inline filter-ready-pill"><input type="checkbox" id="filterInStock" onchange="loadProducts()"> Stok Ready</label>
+        <button class="btn btn-danger btn-sm filter-reset-btn" onclick="resetDetailFilters()">Reset Filter</button>
     </div>
 
     <div id="storeBanner" style="display:none; margin-bottom:14px; padding:10px 16px; border-radius:20px; background:rgba(34,197,94,0.22); border:1px solid rgba(134,239,172,0.5); justify-content:space-between; align-items:center;">

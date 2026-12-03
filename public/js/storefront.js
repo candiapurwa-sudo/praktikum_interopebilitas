@@ -16,17 +16,13 @@ window.setCategory = function (btn, cat) {
     loadProducts();
 };
 
-window.selectMegaCategory = function (cat, sub) {
+window.selectMegaCategory = function (cat, sub, btn) {
     TaniState.category = cat;
     TaniState.subcategory = sub;
     TaniState.flashSaleOnly = false;
     document.getElementById('filterSubcategory').value = sub;
-    const tab = document.querySelector(`.filter-tab[data-cat="${cat}"]`);
-    if (tab) {
-        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-        tab.classList.add('active');
-        moveFilterSlider(tab);
-    }
+    document.querySelectorAll('.mega-pill').forEach(el => el.classList.remove('active'));
+    if (btn) btn.classList.add('active');
     loadProducts();
 };
 
@@ -125,7 +121,7 @@ window.renderProducts = function () {
         const hasDisc = p.discount_percent > 0 && p.original_price > p.price;
 
         return `
-        <article class="card liquid-glass-surface" onclick="openDetailModal(${p.id})">
+        <article class="card" onclick="openDetailModal(${p.id})">
             <div class="card-img-wrap">
                 <img class="card-img" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
                 ${canBuy ? `<button class="btn btn-primary btn-sm quick-add-btn" onclick="event.stopPropagation(); addToCart(${p.id})">+ Keranjang</button>` : ''}
@@ -156,6 +152,7 @@ window.renderProducts = function () {
             </div>
             <div class="card-actions" onclick="event.stopPropagation()">
                 ${canBuy ? `<button class="btn btn-primary btn-sm" onclick="addToCart(${p.id})">+ Keranjang</button>` : ''}
+                ${TaniState.token && p.user_id !== TaniState.user?.id ? `<button class="btn btn-sm" onclick="openRfqModal(${p.id}, ${p.user_id}, '${escapeHtml(p.name)}')">💬 Nego</button>` : ''}
                 ${TaniState.token ? `<button class="btn btn-sm" onclick="toggleWishlist(${p.id})">${isWish ? '❤️' : '🤍'}</button>` : ''}
                 ${canEdit ? `<button class="btn btn-sm" onclick="openProductModal(${p.id})">Edit</button>` : ''}
                 ${canDelete ? `<button class="btn btn-danger btn-sm" onclick="deleteProduct(${p.id})">Hapus</button>` : ''}
@@ -188,9 +185,14 @@ window.openDetailModal = async function (id) {
         <div class="price">${rupiah(p.price)} <small style="font-weight:400;color:var(--muted);">/ ${escapeHtml(p.unit)}</small></div>
         ${variants.length ? `<div class="form-group"><label>Pilih Varian</label><select id="pdpVariant">${variants.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('')}</select></div>` : ''}
         ${tiers.length ? `
-            <div style="padding:8px 10px; border-radius:14px; background:rgba(34,197,94,0.14); border:1px solid rgba(134,239,172,0.35); font-size:0.8rem;">
-                <strong>🏷️ Harga Grosir Bertingkat:</strong>
-                ${tiers.map(t => `<div>• Beli ≥ ${t.min_qty} ${escapeHtml(p.unit)} → <strong>${rupiah(t.price)}</strong> / ${escapeHtml(p.unit)}</div>`).join('')}
+            <div style="padding:10px 12px; border-radius:14px; background:rgba(34,197,94,0.14); border:1px solid rgba(134,239,172,0.35); font-size:0.8rem; display:flex; flex-direction:column; gap:6px;">
+                <strong>🏷️ Harga Grosir Bertingkat &amp; Kalkulator:</strong>
+                ${tiers.map(t => `<div>• Beli ≥ ${t.min_qty} ${escapeHtml(p.unit)} → <strong class="tabular">${rupiah(t.price)}</strong> / ${escapeHtml(p.unit)}</div>`).join('')}
+                <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+                    <label style="font-size:0.78rem; color:var(--muted);">Simulasi Qty:</label>
+                    <input type="number" id="pdpCalcQty" min="1" value="1" style="width:86px; padding:5px 8px;" oninput="updateWholesalePreview(${p.id})">
+                    <span id="pdpCalcResult" class="tabular" style="font-weight:700; color:#86EFAC;">${rupiah(p.price)} / ${escapeHtml(p.unit)} (Total: ${rupiah(p.price)})</span>
+                </div>
             </div>` : ''}
         <p style="color:var(--muted); font-size:0.86rem;">${escapeHtml(p.description || '-')}</p>
         <div class="meta"><span>Stok: <strong>${p.stock}</strong> • Terjual ${p.sold_count || 0}</span><span>📍 ${escapeHtml(p.location || '-')} (${escapeHtml(p.province || '-')})</span></div>
@@ -332,4 +334,21 @@ window.deleteProduct = async function (id) {
         loadProducts();
         showAlert('Produk dihapus.');
     } catch (err) { showAlert(err.message, 'error'); }
+};
+
+window.updateWholesalePreview = function (productId) {
+    const p = TaniState.products.find(x => x.id === productId);
+    const qtyEl = document.getElementById('pdpCalcQty');
+    const outEl = document.getElementById('pdpCalcResult');
+    if (!p || !qtyEl || !outEl) return;
+
+    const qty = Math.max(1, parseInt(qtyEl.value || '1', 10));
+    let unitPrice = p.price;
+    const tiers = Array.isArray(p.wholesale_tiers) ? p.wholesale_tiers : [];
+    tiers.forEach(t => {
+        if (qty >= Number(t.min_qty) && Number(t.price) < unitPrice) {
+            unitPrice = Number(t.price);
+        }
+    });
+    outEl.textContent = `${rupiah(unitPrice)} / ${p.unit} (Total: ${rupiah(unitPrice * qty)})`;
 };
