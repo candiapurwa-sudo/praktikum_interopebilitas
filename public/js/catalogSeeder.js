@@ -125,7 +125,6 @@ window.generateProceduralCatalog = function () {
             const name = group.names[i % group.names.length];
             const brand = group.brands[(i * 3 + globalIdx) % group.brands.length];
             const spec = group.specs[(i * 5 + globalIdx) % group.specs.length];
-            const image = group.images[(i + globalIdx) % group.images.length];
             const condition = group.conditions[i % group.conditions.length];
             const ratio = ((i * 37 + globalIdx * 13) % 100) / 100;
             const rawPrice = Math.round((group.minPrice + (group.maxPrice - group.minPrice) * ratio) / 500) * 500;
@@ -200,7 +199,7 @@ window.generateProceduralCatalog = function () {
                 expiry_date: expiryDate,
                 storage_condition: storageCondition,
                 batch_code: batchCode,
-                image,
+                image: resolveProductImage({ name, subcategory: subcat, category: group.category }),
                 average_rating: store.rating,
                 reviews_count: 4 + (globalIdx % 42),
                 seller: {

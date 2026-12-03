@@ -94,7 +94,7 @@ window.generateSeedAndSaplingCatalog = function () {
             ],
             is_flash_sale: isFlash,
             flash_sale_end: isFlash ? new Date(nowMs + 14 * 3600 * 1000).toISOString() : null,
-            image: i % 2 === 0 ? '/images/products/benih-padi.jpg' : '/images/products/pupuk-hayati.jpg',
+            image: resolveProductImage({ name, subcategory: 'benih_sayuran', category: 'benih_bibit' }),
             average_rating: store.rating,
             reviews_count: 8 + (seq % 40),
             seller: {
@@ -147,7 +147,7 @@ window.generateSeedAndSaplingCatalog = function () {
             ],
             is_flash_sale: isFlash,
             flash_sale_end: isFlash ? new Date(nowMs + 14 * 3600 * 1000).toISOString() : null,
-            image: i % 2 === 0 ? '/images/products/pupuk-hayati.jpg' : '/images/products/beras-organik.jpg',
+            image: resolveProductImage({ name, subcategory: 'bibit_buah', category: 'benih_bibit' }),
             average_rating: store.rating,
             reviews_count: 5 + (seq % 35),
             seller: {

@@ -415,9 +415,12 @@ input, select, textarea { width: 100%; padding: 8px 12px; border: 1px solid var(
 }
 .desc {
     font-size: 0.8rem;
+    line-height: 19px;
+    height: 38px;
+    box-sizing: content-box;
     color: var(--muted);
     background: linear-gradient(180deg, rgba(0,0,0,0.08), rgba(0,0,0,0.22));
-    padding: 6px 8px;
+    padding: 5px 8px;
     border-radius: 8px;
     display: -webkit-box;
     -webkit-line-clamp: 2;

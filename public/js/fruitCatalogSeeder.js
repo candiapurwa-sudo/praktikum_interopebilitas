@@ -72,7 +72,7 @@ window.generateFruitCatalog = function () {
         { label: '5 kg Keranjang', kg: 5 },
         { label: '10 kg Box Karton', kg: 10 },
         { label: '25 kg Peti Kayu', kg: 25 },
-        { label: '50 kg Karung Jaring', kg: 50 },
+        { label: '30 kg Krat Plastik', kg: 30 },
     ];
     const ripeness = ['Petik Tua / Mengkal', 'Matang Pohon'];
     const nowMs = Date.now();
@@ -86,7 +86,6 @@ window.generateFruitCatalog = function () {
             const grade = grades[(i * 3 + seq) % grades.length];
             const pack = packs[(i * 5 + seq) % packs.length];
             const ripe = ripeness[(i + seq) % ripeness.length];
-            const image = group.images[(i + seq) % group.images.length];
             const storageCondition = (i % 3 === 0) ? 'cold_storage' : 'suhu_ruang';
             const shelfLifeDays = group.shelfRange[0] + (seq % (group.shelfRange[1] - group.shelfRange[0] + 1));
 
@@ -133,7 +132,7 @@ window.generateFruitCatalog = function () {
                 expiry_date: new Date(expMs).toISOString(),
                 storage_condition: storageCondition,
                 batch_code: `BUH-${seq}`,
-                image,
+                image: resolveProductImage({ name: fruit, subcategory: group.subcategory, category: 'buah_buahan' }),
                 average_rating: store.rating,
                 reviews_count: 5 + (seq % 45),
                 seller: {

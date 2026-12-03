@@ -242,7 +242,7 @@ window.renderProducts = function () {
         return `
         <article class="card" onclick="openDetailModal(${p.id})">
             <div class="card-img-wrap">
-                <img class="card-img" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
+                <img class="card-img" src="${escapeHtml(p.image || resolveProductImage(p))}" onerror="onProductImgError(this, '${escapeHtml(p.category)}')" alt="${escapeHtml(p.name)}">
                 ${canBuy ? `<button class="btn btn-primary btn-sm quick-add-btn" onclick="event.stopPropagation(); addToCart(${p.id})">+ Keranjang</button>` : ''}
             </div>
             <div class="card-top">
@@ -294,7 +294,7 @@ window.openDetailModal = async function (id) {
     document.getElementById('detailTitle').textContent = p.name;
     document.getElementById('detailBody').innerHTML = `
         <div class="pdp-zoom-wrap" style="height:200px;">
-            <img class="card-img" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
+            <img class="card-img" src="${escapeHtml(p.image || resolveProductImage(p))}" onerror="onProductImgError(this, '${escapeHtml(p.category)}')" alt="${escapeHtml(p.name)}">
         </div>
         <div class="card-top">
             <span class="badge ${p.category === 'alat_pertanian' ? 'badge-alat' : 'badge-hasil'}">${p.category === 'alat_pertanian' ? 'Alat Pertanian' : 'Hasil Pertanian'}</span>
@@ -537,7 +537,7 @@ window.renderNewArrivalShowcase = function () {
         const loopItems = [...arrivals, ...arrivals];
         tickerTrack.innerHTML = loopItems.map(p => `
             <button type="button" class="marquee-item" onclick="openDetailModal(${p.id})">
-                <img src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}">
+                <img src="${escapeHtml(p.image || resolveProductImage(p))}" onerror="onProductImgError(this, '${escapeHtml(p.category)}')" alt="${escapeHtml(p.name)}">
                 <span>${escapeHtml(p.name)}</span>
                 <strong class="tabular" style="color:#86EFAC;">${rupiah(p.price)}</strong>
                 <span class="marquee-item-tag">BARU</span>
@@ -564,7 +564,7 @@ window.renderNewArrivalShowcase = function () {
                     <button type="button" class="btn btn-primary btn-sm" onclick="openDetailModal(${p.id})">Lihat Produk Baru &rarr;</button>
                 </div>
             </div>
-            <img class="hero-slide-thumb" src="${escapeHtml(p.image || defaultProdImg)}" alt="${escapeHtml(p.name)}" onclick="openDetailModal(${p.id})">
+            <img class="hero-slide-thumb" src="${escapeHtml(p.image || resolveProductImage(p))}" onerror="onProductImgError(this, '${escapeHtml(p.category)}')" alt="${escapeHtml(p.name)}" onclick="openDetailModal(${p.id})">
         </div>
     `).join('');
 

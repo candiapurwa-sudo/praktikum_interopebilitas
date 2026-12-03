@@ -148,7 +148,6 @@ window.generatePlantationCatalog = function () {
             const store = stores[(seq + i) % stores.length];
             const name = group.names[i % group.names.length];
             const grade = group.grades[(i * 3 + seq) % group.grades.length];
-            const image = group.images[(i + seq) % group.images.length];
             const ratio = ((i * 29 + seq * 17) % 100) / 100;
             const rawPrice = Math.round((group.minPrice + (group.maxPrice - group.minPrice) * ratio) / 500) * 500;
             const isFlash = (seq % 15 === 0);
@@ -217,7 +216,7 @@ window.generatePlantationCatalog = function () {
                 storage_condition: storageCondition,
                 batch_code: batchCode,
                 moisture_content: moistureContent,
-                image,
+                image: resolveProductImage({ name, subcategory: group.subcategory, category: group.category }),
                 average_rating: store.rating,
                 reviews_count: 6 + (seq % 38),
                 seller: {

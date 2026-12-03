@@ -211,6 +211,7 @@
 
 <script src="/js/api.js"></script>
 <script src="/js/icons.js"></script>
+<script src="/js/imageResolver.js"></script>
 <script src="/js/catalogSeeder.js"></script>
 <script src="/js/plantationSeeder.js"></script>
 <script src="/js/fruitCatalogSeeder.js"></script>
