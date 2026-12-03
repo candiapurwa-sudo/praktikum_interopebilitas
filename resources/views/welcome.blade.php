@@ -23,10 +23,9 @@
 
 <svg id="cursor-liquid-lens-engine" width="0" height="0" style="position:absolute; pointer-events:none;" aria-hidden="true">
     <defs>
-        <filter id="magnifying-liquid-lens" x="-10%" y="-10%" width="120%" height="120%">
-            <feImage result="lensMap" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'><defs><radialGradient id='g' cx='50%25' cy='50%25' r='50%25'><stop offset='0%25' stop-color='%23808000'/><stop offset='72%25' stop-color='%23b59000'/><stop offset='100%25' stop-color='%23ff2000'/></radialGradient></defs><circle cx='70' cy='70' r='70' fill='url(%23g)'/></svg>"/>
-            <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="32" xChannelSelector="R" yChannelSelector="G"/>
-            <feGaussianBlur stdDeviation="0.4"/>
+        <filter id="magnifying-liquid-lens" x="-5%" y="-5%" width="110%" height="110%">
+            <feImage result="lensMap" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><radialGradient id='g' cx='50%25' cy='50%25' r='50%25'><stop offset='0%25' stop-color='%23808000'/><stop offset='75%25' stop-color='%23808000'/><stop offset='92%25' stop-color='%239c9c00'/><stop offset='100%25' stop-color='%23b86800'/></radialGradient></defs><circle cx='60' cy='60' r='60' fill='url(%23g)'/></svg>"/>
+            <feDisplacementMap in="SourceGraphic" in2="lensMap" scale="9" xChannelSelector="R" yChannelSelector="G"/>
         </filter>
     </defs>
 </svg>

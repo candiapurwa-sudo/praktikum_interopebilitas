@@ -44,8 +44,8 @@
             if (rect.width > 0 && rect.height > 0) {
                 const relX = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
                 const relY = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
-                const zoom = 1.22;
-                const lensHalf = 70;
+                const zoom = 1.35;
+                const lensHalf = 60;
                 const bgW = rect.width * zoom;
                 const bgH = rect.height * zoom;
                 const bgX = lensHalf - relX * bgW;
@@ -76,7 +76,7 @@
         if (lens && enabled && isVisible) {
             currentX += (targetX - currentX) * 0.18;
             currentY += (targetY - currentY) * 0.18;
-            const half = lens.classList.contains('is-loupe') ? 70 : 40;
+            const half = 60;
             lens.style.transform = `translate3d(${(currentX - half).toFixed(2)}px, ${(currentY - half).toFixed(2)}px, 0)`;
         }
         rafId = requestAnimationFrame(tick);

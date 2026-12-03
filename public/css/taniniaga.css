@@ -829,26 +829,33 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.08); }
     position: fixed;
     top: 0;
     left: 0;
-    width: 80px;
-    height: 80px;
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
     pointer-events: none;
     z-index: 9999;
     opacity: 0;
     overflow: hidden;
-    will-change: transform, width, height, opacity;
-    border: 1.5px solid rgba(255, 255, 255, 0.4);
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.16), rgba(16, 185, 129, 0.05) 65%, rgba(245, 158, 11, 0.08));
-    backdrop-filter: url(#magnifying-liquid-lens) blur(0.4px) saturate(135%);
-    -webkit-backdrop-filter: url(#magnifying-liquid-lens) blur(0.4px) saturate(135%);
-    box-shadow: inset 2px 3px 5px rgba(255, 255, 255, 0.7), inset -2px -3px 6px rgba(16, 185, 129, 0.35), inset 0 0 18px rgba(255, 255, 255, 0.15), 0 14px 34px rgba(0, 0, 0, 0.45);
-    transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), height 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
+    will-change: transform, opacity;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(1px) contrast(108%) brightness(106%) saturate(125%);
+    -webkit-backdrop-filter: blur(1px) contrast(108%) brightness(106%) saturate(125%);
+    box-shadow: inset 2px 3px 4px rgba(255, 255, 255, 0.75), inset -2px -2px 5px rgba(255, 255, 255, 0.2), 0 10px 25px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.18s ease;
+}
+.liquid-cursor-lens::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    backdrop-filter: url(#magnifying-liquid-lens);
+    -webkit-backdrop-filter: url(#magnifying-liquid-lens);
+    mask-image: radial-gradient(circle, transparent 74%, #000 77%);
+    -webkit-mask-image: radial-gradient(circle, transparent 74%, #000 77%);
 }
 .liquid-cursor-lens.is-visible { opacity: 1; }
-.liquid-cursor-lens.is-loupe {
-    width: 140px;
-    height: 140px;
-}
 .lens-magnify-layer {
     position: absolute;
     inset: 0;
@@ -856,7 +863,6 @@ tbody tr:hover { background: rgba(255, 255, 255, 0.08); }
     background-repeat: no-repeat;
     opacity: 0;
     transition: opacity 0.15s ease;
-    filter: url(#magnifying-liquid-lens);
 }
 .lens-crosshair {
     position: absolute;
