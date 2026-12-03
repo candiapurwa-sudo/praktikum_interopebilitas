@@ -49,6 +49,27 @@ window.api = async function (path, options = {}) {
 window.closeModal = id => document.getElementById(id)?.classList.remove('open');
 window.openAuthModal = () => document.getElementById('authModal')?.classList.add('open');
 
+window.toggleBurgerMenu = function (e) {
+    if (e) e.stopPropagation();
+    const dd = document.getElementById('burgerDropdown');
+    const btn = document.getElementById('burgerToggleBtn');
+    if (!dd) return;
+    const isOpen = dd.classList.toggle('open');
+    if (btn) btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+};
+
+window.closeBurgerMenu = function () {
+    const dd = document.getElementById('burgerDropdown');
+    const btn = document.getElementById('burgerToggleBtn');
+    if (dd) dd.classList.remove('open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+};
+
+document.addEventListener('click', function (e) {
+    const wrap = document.getElementById('burgerMenuWrap');
+    if (wrap && !wrap.contains(e.target)) closeBurgerMenu();
+});
+
 window.playShellEntrance = function () {
     const shell = document.getElementById('liquidShell');
     if (!shell) return;

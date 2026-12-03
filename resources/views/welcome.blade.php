@@ -46,16 +46,24 @@
             </div>
 
             <div class="nav-actions">
-                <span id="authStatus" class="pill" onclick="if(TaniState.token) openProfileModal()" title="Klik untuk Profil & KYC">Mode Tamu</span>
-                <button id="btnWishlist" class="btn" style="display:none" onclick="openWishlistModal()">❤️ <span class="tabular" id="wishCount">0</span></button>
-                <button id="btnChat" class="btn" style="display:none" onclick="openChatModal()">💬 Chat</button>
-                <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">🛒 <span class="tabular" id="cartCount">0</span></button>
-                <button id="btnAddProduct" class="btn btn-primary" style="display:none" onclick="openProductModal()">+ Jual</button>
-                <button id="btnReports" class="btn" style="display:none" onclick="openReportsModal()">📊 Seller</button>
-                <button id="btnAdmin" class="btn btn-accent" style="display:none" onclick="openAdminModal()">🛡️ Admin</button>
-                <button id="btnOrders" class="btn" style="display:none" onclick="toggleOrders()">Riwayat</button>
                 <button id="btnLogin" class="btn btn-primary" onclick="openAuthModal()">Masuk / Daftar</button>
-                <button id="btnLogout" class="btn btn-danger" style="display:none" onclick="logout()">Keluar</button>
+                <div class="burger-wrap" id="burgerMenuWrap">
+                    <button type="button" class="btn burger-btn" id="burgerToggleBtn" onclick="toggleBurgerMenu(event)" aria-expanded="false" aria-label="Menu Akun &amp; Fitur">
+                        <span>☰</span>
+                        <span>Menu</span>
+                    </button>
+                    <div class="burger-dropdown" id="burgerDropdown" onclick="if(event.target.closest('button, .pill')) closeBurgerMenu()">
+                        <span id="authStatus" class="pill" onclick="if(TaniState.token) openProfileModal()" title="Klik untuk Profil & KYC">Mode Tamu</span>
+                        <button id="btnCart" class="btn btn-accent" style="display:none" onclick="openCartModal()">🛒 Keranjang (<span class="tabular" id="cartCount">0</span>)</button>
+                        <button id="btnWishlist" class="btn" style="display:none" onclick="openWishlistModal()">❤️ Favorit (<span class="tabular" id="wishCount">0</span>)</button>
+                        <button id="btnChat" class="btn" style="display:none" onclick="openChatModal()">💬 Chat &amp; RFQ</button>
+                        <button id="btnOrders" class="btn" style="display:none" onclick="toggleOrders()">📜 Riwayat Pesanan</button>
+                        <button id="btnAddProduct" class="btn btn-primary" style="display:none" onclick="openProductModal()">+ Jual Produk</button>
+                        <button id="btnReports" class="btn" style="display:none" onclick="openReportsModal()">📊 Seller Center</button>
+                        <button id="btnAdmin" class="btn btn-accent" style="display:none" onclick="openAdminModal()">🛡️ Super Admin</button>
+                        <button id="btnLogout" class="btn btn-danger" style="display:none" onclick="logout()">Keluar</button>
+                    </div>
+                </div>
             </div>
         </div>
     </header>
