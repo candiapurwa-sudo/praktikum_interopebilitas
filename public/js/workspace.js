@@ -236,6 +236,7 @@ window.respondRfq = async (id, offer_status) => {
 // Seller Center & Admin Center
 window.openReportsModal = async () => {
     document.getElementById('reportsModal').classList.add('open');
+    if (typeof loadShelfLifeTracker === 'function') loadShelfLifeTracker();
     try {
         const [rep, wd] = await Promise.all([api('/api/seller/reports'), api('/api/withdrawals')]);
         const d = rep.data;

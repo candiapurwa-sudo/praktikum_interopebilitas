@@ -42,6 +42,11 @@ class Product extends Model
         'is_flash_sale',
         'flash_sale_end',
         'moderation_status',
+        'harvest_date',
+        'shelf_life_days',
+        'expiry_date',
+        'storage_condition',
+        'batch_code',
         'image',
     ];
 
@@ -57,7 +62,27 @@ class Product extends Model
             'media_gallery' => 'array',
             'is_flash_sale' => 'boolean',
             'flash_sale_end' => 'datetime',
+            'harvest_date' => 'datetime',
+            'expiry_date' => 'datetime',
+            'shelf_life_days' => 'integer',
         ];
+    }
+
+    public static function computeExpiryDate(?string $harvestDate, ?int $shelfLifeDays, ?string $storageCondition = 'suhu_ruang'): ?\Carbon\Carbon
+    {
+        if (! $harvestDate || ! $shelfLifeDays || $shelfLifeDays <= 0) {
+            return null;
+        }
+
+        $multiplier = match ($storageCondition) {
+            'cold_storage' => 1.5,
+            'gudang_kering' => 1.2,
+            default => 1.0,
+        };
+
+        $effectiveHours = (int) round($shelfLifeDays * 24 * $multiplier);
+
+        return \Illuminate\Support\Carbon::parse($harvestDate)->addHours($effectiveHours);
     }
 
     public function effectiveUnitPrice(int $quantity): int

@@ -47,6 +47,13 @@ class ProductController extends Controller
             $query->where('moderation_status', 'approved');
         }
 
+        if (! $request->boolean('include_expired')) {
+            $query->where(function ($q) {
+                $q->whereNull('expiry_date')
+                    ->orWhere('expiry_date', '>', now());
+            });
+        }
+
         if ($request->filled('seller_id')) {
             $query->where('user_id', (int) $request->input('seller_id'));
         }
@@ -137,6 +144,11 @@ class ProductController extends Controller
             'is_flash_sale' => (bool) $product->is_flash_sale,
             'flash_sale_end' => $product->flash_sale_end?->toIso8601String(),
             'moderation_status' => $product->moderation_status ?? 'approved',
+            'harvest_date' => $product->harvest_date?->toIso8601String(),
+            'shelf_life_days' => $product->shelf_life_days,
+            'expiry_date' => $product->expiry_date?->toIso8601String(),
+            'storage_condition' => $product->storage_condition ?? 'suhu_ruang',
+            'batch_code' => $product->batch_code,
             'image' => $product->image,
             'average_rating' => $product->reviews_avg_rating ? round((float) $product->reviews_avg_rating, 1) : 0,
             'reviews_count' => (int) ($product->reviews_count ?? 0),
@@ -206,6 +218,14 @@ class ProductController extends Controller
         if ($uploadedPath = $this->storeUploadedImage($request)) {
             $data['image'] = $uploadedPath;
         }
+        if (! empty($data['harvest_date']) && ! empty($data['shelf_life_days'])) {
+            $data['expiry_date'] = Product::computeExpiryDate(
+                $data['harvest_date'],
+                (int) $data['shelf_life_days'],
+                $data['storage_condition'] ?? 'suhu_ruang'
+            );
+            $data['batch_code'] = $data['batch_code'] ?? ('BATCH-'.strtoupper(Str::random(5)));
+        }
 
         $product = Product::create([
             ...$data,
@@ -231,6 +251,12 @@ class ProductController extends Controller
         $data = $request->safe()->except(['image_file']);
         if ($uploadedPath = $this->storeUploadedImage($request)) {
             $data['image'] = $uploadedPath;
+        }
+        $harvestDate = $data['harvest_date'] ?? $product->harvest_date?->toIso8601String();
+        $shelfDays = $data['shelf_life_days'] ?? $product->shelf_life_days;
+        $storage = $data['storage_condition'] ?? $product->storage_condition ?? 'suhu_ruang';
+        if ($harvestDate && $shelfDays) {
+            $data['expiry_date'] = Product::computeExpiryDate($harvestDate, (int) $shelfDays, $storage);
         }
 
         $product->update($data);

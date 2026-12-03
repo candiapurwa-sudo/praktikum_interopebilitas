@@ -73,8 +73,27 @@
             <input type="hidden" id="prodId">
             <div class="form-group"><label>Nama Produk</label><input type="text" id="prodName" required></div>
             <div class="form-row">
-                <div class="form-group"><label>Kategori</label><select id="prodCategory"><option value="alat_pertanian">Alat Pertanian</option><option value="hasil_pertanian">Hasil Pertanian</option></select></div>
+                <div class="form-group"><label>Kategori</label><select id="prodCategory" onchange="toggleHarvestFields()"><option value="alat_pertanian">Alat Pertanian</option><option value="hasil_pertanian">Hasil Pertanian</option></select></div>
                 <div class="form-group"><label>Subkategori</label><select id="prodSubcategory"><option value="alat_berat">Alat Berat</option><option value="mesin_panen">Mesin Panen</option><option value="irigasi">Irigasi</option><option value="pupuk_pestisida">Pupuk &amp; Pestisida</option><option value="benih">Benih</option><option value="beras_palawija">Beras &amp; Palawija</option><option value="hortikultura">Hortikultura</option></select></div>
+            </div>
+            <div id="harvestShelfFields" style="display:none; padding:10px 12px; border-radius:12px; background:rgba(16,185,129,0.12); border:1px solid rgba(16,185,129,0.35); margin-bottom:10px;">
+                <div style="font-size:0.78rem; font-weight:700; color:#86EFAC; margin-bottom:6px;">🕒 Pelacak Masa Simpan &amp; Kedaluwarsa Panen</div>
+                <div class="form-row">
+                    <div class="form-group"><label>Tanggal &amp; Jam Panen</label><input type="datetime-local" id="prodHarvestDate"></div>
+                    <div class="form-group"><label>Kondisi Penyimpanan</label><select id="prodStorageCondition"><option value="suhu_ruang">Suhu Ruang (1x)</option><option value="gudang_kering">Gudang Kering (1.2x)</option><option value="cold_storage">Cold Storage (1.5x)</option></select></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label>Estimasi Masa Simpan (Hari)</label><input type="number" id="prodShelfLifeDays" min="1" max="730" value="7"></div>
+                    <div class="form-group"><label>Kode Batch Panen</label><input type="text" id="prodBatchCode" placeholder="Contoh: BATCH-CB-012"></div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <span style="font-size:0.72rem; color:var(--muted); align-self:center;">Preset:</span>
+                    <button type="button" class="btn btn-sm" onclick="setShelfPreset(3)">3 Hari</button>
+                    <button type="button" class="btn btn-sm" onclick="setShelfPreset(7)">7 Hari</button>
+                    <button type="button" class="btn btn-sm" onclick="setShelfPreset(14)">14 Hari</button>
+                    <button type="button" class="btn btn-sm" onclick="setShelfPreset(30)">30 Hari</button>
+                    <button type="button" class="btn btn-sm" onclick="setShelfPreset(90)">90 Hari</button>
+                </div>
             </div>
             <div class="form-row">
                 <div class="form-group"><label>Kondisi</label><select id="prodCondition"><option value="baru">Baru</option><option value="bekas">Bekas</option><option value="segar">Segar</option><option value="olahan">Olahan</option></select></div>
@@ -217,9 +236,34 @@
 
 <!-- Seller Center Modal -->
 <div id="reportsModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('reportsModal')">
-    <div class="modal liquid-glass-surface" style="max-width:640px;">
-        <div class="modal-header"><h3>📊 Seller Center &amp; Dompet Escrow</h3><button class="btn btn-sm" onclick="closeModal('reportsModal')">✕</button></div>
-        <div id="reportStats" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;"></div>
+    <div class="modal liquid-glass-surface" style="max-width:1040px;">
+        <div class="modal-header">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h3>📊 Seller Center &amp; Harvest Shelf-Life Tracker</h3>
+                <span class="live-telemetry-pill"><span class="live-telemetry-dot"></span> LIVE MONITORING AKTIF</span>
+            </div>
+            <button class="btn btn-sm" onclick="closeModal('reportsModal')">✕</button>
+        </div>
+        <div id="shelfAlertBanner" class="shelf-alert-banner" style="display:none;"></div>
+        <div id="shelfKpiGrid" class="shelf-kpi-grid"></div>
+        <div style="margin-bottom:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
+                <strong style="font-size:0.86rem;">⏳ Pemantauan Kesegaran &amp; Masa Simpan Hasil Panen (Real-Time)</strong>
+                <div style="display:flex;gap:4px;">
+                    <button type="button" class="btn btn-sm" onclick="setShelfZoneFilter('all')">Semua</button>
+                    <button type="button" class="btn btn-sm" onclick="setShelfZoneFilter('safe')">Aman</button>
+                    <button type="button" class="btn btn-sm" onclick="setShelfZoneFilter('warning')">Waspada</button>
+                    <button type="button" class="btn btn-sm btn-danger" onclick="setShelfZoneFilter('critical')">Kritis &lt;72j</button>
+                </div>
+            </div>
+            <div class="table-wrap liquid-glass-surface" style="max-height:280px;">
+                <table>
+                    <thead><tr><th>Komoditas &amp; Batch</th><th>Sisa Stok</th><th>Panen &amp; EXP</th><th>Sisa Masa Simpan (Live)</th><th class="center">Status Risiko</th><th>Aksi Cepat</th></tr></thead>
+                    <tbody id="shelfTrackerBody"></tbody>
+                </table>
+            </div>
+        </div>
+        <div id="reportStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:12px;"></div>
         <div style="margin-bottom:12px;"><div style="font-size:0.78rem;color:var(--muted);margin-bottom:4px;">Grafik Pendapatan Harian</div><div id="sellerChart" style="display:flex;align-items:flex-end;gap:6px;height:90px;padding:8px;border-radius:14px;background:rgba(0,0,0,0.22);"></div></div>
         <div style="margin-bottom:12px;"><button type="button" class="btn btn-primary btn-sm" onclick="downloadCsvReport()">⬇ Ekspor Laporan CSV</button></div>
         <form onsubmit="submitWithdrawal(event)" style="padding-top:10px;border-top:1px solid rgba(255,255,255,0.16);">

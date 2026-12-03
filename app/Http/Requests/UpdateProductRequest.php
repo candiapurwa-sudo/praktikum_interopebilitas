@@ -26,6 +26,12 @@ class UpdateProductRequest extends FormRequest
             'unit' => ['sometimes', 'required', 'string', 'max:30'],
             'condition' => ['nullable', Rule::in(['baru', 'bekas', 'segar', 'olahan'])],
             'location' => ['nullable', 'string', 'max:100'],
+            'harvest_date' => ['nullable', 'date'],
+            'shelf_life_days' => ['nullable', 'integer', 'min:1', 'max:730'],
+            'storage_condition' => ['nullable', Rule::in(['suhu_ruang', 'cold_storage', 'gudang_kering'])],
+            'batch_code' => ['nullable', 'string', 'max:40'],
+            'is_flash_sale' => ['nullable', 'boolean'],
+            'flash_sale_end' => ['nullable', 'date'],
             'image' => ['nullable', 'string', 'max:255'],
             'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
